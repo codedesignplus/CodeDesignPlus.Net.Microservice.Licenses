@@ -146,6 +146,7 @@
     "281": "Ce type de document s'écrit avec un tiret et un chiffre de vérification. Si {0} est le numéro sans le chiffre, écrivez-le ainsi : {0}-{1}.",
     "282": "Le chiffre de vérification ne correspond pas : celui de {0} est {1}, et non {2}. Écrivez-le ainsi : {0}-{1}.",
     "283": "Ce type de document s'écrit uniquement avec des chiffres, suivis d'un tiret et du chiffre de vérification, sans points ni espaces.",
-    "284": "Ce type de document s'écrit avec un tiret et un chiffre de vérification. Si {0} inclut déjà le chiffre, écrivez-le ainsi : {1}-{2}. Sinon, ainsi : {0}-{3}."
+    "284": "Ce type de document s'écrit avec un tiret et un chiffre de vérification. Si {0} inclut déjà le chiffre, écrivez-le ainsi : {1}-{2}. Sinon, ainsi : {0}-{3}.",
+    "293": "Le fuseau horaire de la copropriété n'a pas pu être résolu : ni sa ville ni son pays n'en ont un reconnu. Vérifiez sa localisation."
   }
 }
