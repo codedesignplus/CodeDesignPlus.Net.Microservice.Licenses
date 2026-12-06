@@ -1,5 +1,9 @@
 using System;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
+using CodeDesignPlus.Net.gRpc.Clients.Abstractions;
+using CodeDesignPlus.Net.Microservice.Licenses.Rest.Test.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
 
@@ -36,10 +40,18 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
             x.Add("RabbitMQ:UserName", "guest");
             x.Add("RabbitMQ:Password", "guest");
             x.Add("Security:ValidAudiences:0", Guid.NewGuid().ToString());
+            x.Add("ServiceBus:Enable", "false");
+            x.Add("RabbitMQ:Enable", "true");
+            // The compose broker may still be starting when the first request arrives: retry for up to 50 seconds.
+            x.Add("RabbitMQ:MaxRetry", "10");
+            x.Add("RabbitMQ:RetryInterval", "5000");
             // SecurityOptions marca ValidIssuer como [Required] y el appsettings del REST lo trae vacio: en
             // el cluster lo inyecta el chart, asi que el host de pruebas tiene que ponerlo el mismo.
             x.Add("Security:ValidIssuer", "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0");
         };
+
+        // Creating or updating a license asks ms-locations for the decimal digits of each price's currency.
+        server.ConfigureServices = services => services.Replace(ServiceDescriptor.Singleton<ICurrencyGrpc, FakeCurrencyGrpc>());
     }
 
     [Fact]
@@ -116,6 +128,10 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
             ],
             Icon = Icon.Create("icon", "#FFFFFF"),
             TermsOfService = "Terms of service for License Test",
+            InvoiceConcept = "License Test cloud subscription",
+            // The public endpoints answer a private or inactive license as not found (pendings/464).
+            IsActive = true,
+            ShowInLandingPage = true,
             Modules = [module]
         };
 
@@ -197,6 +213,10 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
             ],
             Icon = Icon.Create("icon-updated", "#000000"),
             TermsOfService = "Terms of service for License Test Updated",
+            InvoiceConcept = "License Test Updated cloud subscription",
+            // The public endpoints answer a private or inactive license as not found (pendings/464).
+            IsActive = true,
+            ShowInLandingPage = true,
             Modules = [module]
         };
 
@@ -292,6 +312,10 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
             ],
             Icon = Icon.Create("icon", "#FFFFFF"),
             TermsOfService = "Terms of service for License Test",
+            InvoiceConcept = "License Test cloud subscription",
+            // The public endpoints answer a private or inactive license as not found (pendings/464).
+            IsActive = true,
+            ShowInLandingPage = true,
             Modules = [module]
         };
 
