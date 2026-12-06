@@ -8,7 +8,7 @@ using CodeDesignPlus.Net.Microservice.Licenses.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Repositories;
-using MediatR;
+using Mediator;
 using Xunit;
 using GrpcPaymentStatus = CodeDesignPlus.Net.gRpc.Clients.Services.Payment.PaymentStatus;
 
@@ -33,8 +33,8 @@ public class UpdateOrderHandlerTest
         UpdateStateOrderCommand? sent = null;
         orders.Setup(x => x.ExistsAsync<OrderAggregate>(orderId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         mediator.Setup(x => x.Send(It.IsAny<UpdateStateOrderCommand>(), It.IsAny<CancellationToken>()))
-            .Callback<IRequest, CancellationToken>((command, _) => sent = (UpdateStateOrderCommand)command)
-            .Returns(Task.CompletedTask);
+            .Callback<ICommand<Unit>, CancellationToken>((command, _) => sent = (UpdateStateOrderCommand)command)
+            .ReturnsAsync(Unit.Value);
 
         var @event = new PaymentResponseAssociatedDomainEvent(Guid.NewGuid(), PayOrderCommandHandler.MODULE, orderId, GrpcPaymentStatus.Failed, new Dictionary<string, string?>(), Guid.NewGuid(), failureReason: 1, providerMessage: "La transacción fue rechazada (Sandbox)");
 

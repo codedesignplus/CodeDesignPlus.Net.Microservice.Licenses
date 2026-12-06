@@ -2,9 +2,9 @@ using CodeDesignPlus.Net.Microservice.Licenses.Application.License.Services;
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.License.Commands.DeleteLicense;
 
-public class DeleteLicenseCommandHandler(ILicenseRepository repository, IOrderRepository orders, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<DeleteLicenseCommand>
+public class DeleteLicenseCommandHandler(ILicenseRepository repository, IOrderRepository orders, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<DeleteLicenseCommand>
 {
-    public async Task Handle(DeleteLicenseCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(DeleteLicenseCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -23,5 +23,7 @@ public class DeleteLicenseCommandHandler(ILicenseRepository repository, IOrderRe
 
         // Sin esto, GET /License/{id} seguia sirviendo la licencia borrada desde la cache (plan 057 de pendings/).
         await cacheManager.RemoveAsync(aggregate.Id.ToString());
+
+        return Unit.Value;
     }
 }

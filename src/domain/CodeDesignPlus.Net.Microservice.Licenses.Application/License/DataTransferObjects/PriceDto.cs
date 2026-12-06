@@ -4,72 +4,78 @@ using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.License.DataTransferObjects;
 
 /// <summary>
-/// READ contract for a license price.
-/// <para>
-/// Amounts are expressed in MINOR units (cents) and rates in BASIS POINTS (1900 = 19.00%).
-/// The client converts both for display. Totals are computed server-side so every consumer
-/// shows the same figures.
-/// </para>
+/// A price of a license. Amounts are in minor units of the currency (cents: 12000000 is $120.000,00 COP) and rates in basis points (1900 is 19 %). The server computes the totals, so every client shows the same figures.
 /// </summary>
 public class PriceDto
 {
     /// <summary>
-    /// The billing type for the license.
+    /// How often the price is charged.
     /// </summary>
+    /// <example>Monthly</example>
     public BillingType BillingType { get; set; }
     /// <summary>
-    /// The billing model for the license.
+    /// What the price is charged for.
     /// </summary>
+    /// <example>FlatRate</example>
     public BillingModel BillingModel { get; set; }
 
     /// <summary>
-    /// The base price in minor units (cents).
+    /// The price before discount and tax, in minor units.
     /// </summary>
+    /// <example>29000000</example>
     public long BasePrice { get; set; }
 
     /// <summary>
-    /// The currency of every amount in this price (e.g., "USD"), according to ISO 4217.
+    /// The ISO 4217 currency of every amount of the price.
     /// </summary>
+    /// <example>COP</example>
     public string Currency { get; set; } = string.Empty;
 
     /// <summary>
-    /// The discount rate in basis points (e.g., 1550 for 15.50%).
+    /// The discount rate, in basis points.
     /// </summary>
+    /// <example>0</example>
     public int DiscountBasisPoints { get; set; }
 
     /// <summary>
-    /// The tax rate in basis points (e.g., 1900 for 19.00%).
+    /// The tax rate, in basis points; zero unless the price is taxed.
     /// </summary>
+    /// <example>1900</example>
     public int TaxBasisPoints { get; set; }
 
     /// <summary>
-    /// Whether the price is taxed, excluded or exempt (pendings/662).
+    /// Whether the price is taxed, excluded or exempt.
     /// </summary>
+    /// <example>Taxed</example>
     public TaxTreatment TaxTreatment { get; set; }
 
     /// <summary>
-    /// The legal basis of an excluded or exempt price.
+    /// The legal basis of an excluded or exempt price; null when the price is taxed.
     /// </summary>
     public string? TaxLegalBasis { get; set; }
 
     /// <summary>
-    /// The discount amount in minor units, derived from the base price and the discount rate.
+    /// The discount, in minor units.
     /// </summary>
+    /// <example>0</example>
     public long Discount { get; set; }
 
     /// <summary>
-    /// The amount in minor units after applying the discount.
+    /// The price after the discount and before tax, in minor units.
     /// </summary>
+    /// <example>29000000</example>
     public long SubTotal { get; set; }
 
     /// <summary>
-    /// The tax amount in minor units, derived from the subtotal and the tax rate.
+    /// The tax, in minor units.
     /// </summary>
+    /// <example>5510000</example>
     public long Tax { get; set; }
 
     /// <summary>
-    /// The final amount in minor units, subtotal plus tax.
+    /// What the buyer pays: the subtotal plus the tax, in minor units.
     /// </summary>
+    /// <example>34510000</example>
     public long Total { get; set; }
 
     /// <summary>

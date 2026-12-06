@@ -50,10 +50,10 @@ internal static class OrderDocuments
 /// <param name="purchaseEmails">The email of the purchase.</param>
 /// <param name="options">How the platform invoices.</param>
 /// <param name="logger">The logger.</param>
-public class RecordElectronicDocumentValidatedCommandHandler(IOrderRepository orders, IPurchaseEmails purchaseEmails, IOptions<PlatformInvoicingOptions> options, ILogger<RecordElectronicDocumentValidatedCommandHandler> logger) : IRequestHandler<RecordElectronicDocumentValidatedCommand>
+public class RecordElectronicDocumentValidatedCommandHandler(IOrderRepository orders, IPurchaseEmails purchaseEmails, IOptions<PlatformInvoicingOptions> options, ILogger<RecordElectronicDocumentValidatedCommandHandler> logger) : ICommandHandler<RecordElectronicDocumentValidatedCommand>
 {
     /// <inheritdoc/>
-    public async Task Handle(RecordElectronicDocumentValidatedCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(RecordElectronicDocumentValidatedCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -61,7 +61,7 @@ public class RecordElectronicDocumentValidatedCommandHandler(IOrderRepository or
 
         if (found is not { } match)
         {
-            return;
+            return Unit.Value;
         }
 
         var validated = match.Document.Validate(request.Prefix, request.Consecutive, request.Cufe, request.IssueDate, request.ValidatedAt, request.Xml, request.Pdf, request.AttachedDocument);
@@ -76,6 +76,8 @@ public class RecordElectronicDocumentValidatedCommandHandler(IOrderRepository or
         {
             await purchaseEmails.SendDueAsync(match.Order.Id, cancellationToken);
         }
+
+        return Unit.Value;
     }
 }
 
@@ -87,10 +89,10 @@ public class RecordElectronicDocumentValidatedCommandHandler(IOrderRepository or
 /// <param name="purchaseEmails">The email of the purchase.</param>
 /// <param name="options">How the platform invoices.</param>
 /// <param name="logger">The logger.</param>
-public class RecordElectronicDocumentFilesCommandHandler(IOrderRepository orders, IPurchaseEmails purchaseEmails, IOptions<PlatformInvoicingOptions> options, ILogger<RecordElectronicDocumentFilesCommandHandler> logger) : IRequestHandler<RecordElectronicDocumentFilesCommand>
+public class RecordElectronicDocumentFilesCommandHandler(IOrderRepository orders, IPurchaseEmails purchaseEmails, IOptions<PlatformInvoicingOptions> options, ILogger<RecordElectronicDocumentFilesCommandHandler> logger) : ICommandHandler<RecordElectronicDocumentFilesCommand>
 {
     /// <inheritdoc/>
-    public async Task Handle(RecordElectronicDocumentFilesCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(RecordElectronicDocumentFilesCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -98,7 +100,7 @@ public class RecordElectronicDocumentFilesCommandHandler(IOrderRepository orders
 
         if (found is not { } match)
         {
-            return;
+            return Unit.Value;
         }
 
         if (match.Document.State != Domain.Enums.ElectronicDocumentState.Validated)
@@ -118,6 +120,8 @@ public class RecordElectronicDocumentFilesCommandHandler(IOrderRepository orders
         {
             await purchaseEmails.SendDueAsync(match.Order.Id, cancellationToken);
         }
+
+        return Unit.Value;
     }
 }
 
@@ -127,6 +131,7 @@ public class RecordElectronicDocumentFilesCommandHandler(IOrderRepository orders
 /// </summary>
 /// <param name="orders">The repository of orders.</param>
 /// <param name="inbox">The inbox.</param>
+/// <param name="purchaseEmails">The email of the purchase.</param>
 /// <param name="options">How the platform invoices.</param>
 /// <param name="notices">To whom the platform notices go.</param>
 /// <param name="logger">The logger.</param>
@@ -134,10 +139,10 @@ public class RecordElectronicDocumentFilesCommandHandler(IOrderRepository orders
 /// A rejected invoice does not hold the email of the purchase: it goes with the receipt alone, and the invoice follows in its
 /// own email if it is corrected and validated (pendings/661, step 4).
 /// </remarks>
-public class RecordElectronicDocumentRejectedCommandHandler(IOrderRepository orders, IInboxGrpc inbox, IPurchaseEmails purchaseEmails, IOptions<PlatformInvoicingOptions> options, IOptions<PlatformNoticeOptions> notices, ILogger<RecordElectronicDocumentRejectedCommandHandler> logger) : IRequestHandler<RecordElectronicDocumentRejectedCommand>
+public class RecordElectronicDocumentRejectedCommandHandler(IOrderRepository orders, IInboxGrpc inbox, IPurchaseEmails purchaseEmails, IOptions<PlatformInvoicingOptions> options, IOptions<PlatformNoticeOptions> notices, ILogger<RecordElectronicDocumentRejectedCommandHandler> logger) : ICommandHandler<RecordElectronicDocumentRejectedCommand>
 {
     /// <inheritdoc/>
-    public async Task Handle(RecordElectronicDocumentRejectedCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(RecordElectronicDocumentRejectedCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -145,7 +150,7 @@ public class RecordElectronicDocumentRejectedCommandHandler(IOrderRepository ord
 
         if (found is not { } match)
         {
-            return;
+            return Unit.Value;
         }
 
         var rejected = match.Document.Reject(request.Prefix, request.Consecutive, request.Reasons, request.RejectedAt);
@@ -153,7 +158,7 @@ public class RecordElectronicDocumentRejectedCommandHandler(IOrderRepository ord
         // A late rejection of a document already validated changes nothing and tells nobody.
         if (!await orders.RecordElectronicDocumentAsync(match.Order.Id, rejected, cancellationToken))
         {
-            return;
+            return Unit.Value;
         }
 
         if (rejected.CorrectedOrderId is null)
@@ -176,5 +181,7 @@ public class RecordElectronicDocumentRejectedCommandHandler(IOrderRepository ord
         var payload = new { orderId = order.Id, documentId = rejected.DocumentId, tenantId = order.TenantDetail.Id, tenantName = order.TenantDetail.Name, origin = request.ByTaxAuthority ? "dian" : "provider", reasons = rejected.Reasons, rejectedAt = request.RejectedAt };
 
         await inbox.NotifyRolesAsync([role.ToString()], PlatformNotificationKinds.LicenseInvoiceRejected, ElectronicInvoiceText.RejectedTitle, ElectronicInvoiceText.Rejected(order.TenantDetail.Name, isCreditNote, request.ByTaxAuthority, rejected.Reasons), OrderNotAppliedText.Module, order.Id.ToString(), payload, Guid.Empty, Guid.Empty, request.RejectedAt.ToDateTimeOffset(), NotificationIds.For(request.EventId, PlatformNotificationKinds.LicenseInvoiceRejected), cancellationToken);
+
+        return Unit.Value;
     }
 }

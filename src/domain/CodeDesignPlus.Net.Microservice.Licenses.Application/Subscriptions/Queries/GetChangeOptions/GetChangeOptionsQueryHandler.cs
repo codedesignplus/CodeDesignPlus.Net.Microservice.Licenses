@@ -14,9 +14,9 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Subscriptions.Que
 /// Solo ofrece lo que el cambio acepta (regla 42): licencias que se le ofrecen a la copropiedad, con precio para su
 /// periodicidad y con todos sus módulos y atributos iguales o mayores. Las más baratas primero.
 /// </remarks>
-public class GetChangeOptionsQueryHandler(IOrderRepository orders, ILicenseRepository licenses, ICreditBalanceRepository creditBalances, IPackageRepository packages) : IRequestHandler<GetChangeOptionsQuery, List<ChangeOptionDto>>
+public class GetChangeOptionsQueryHandler(IOrderRepository orders, ILicenseRepository licenses, ICreditBalanceRepository creditBalances, IPackageRepository packages) : IQueryHandler<GetChangeOptionsQuery, List<ChangeOptionDto>>
 {
-    public async Task<List<ChangeOptionDto>> Handle(GetChangeOptionsQuery request, CancellationToken cancellationToken)
+    public async ValueTask<List<ChangeOptionDto>> Handle(GetChangeOptionsQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
         ApplicationGuard.GuidIsEmpty(request.TenantId, Errors.TenantIdIsRequired);

@@ -10,11 +10,12 @@ using CodeDesignPlus.Net.Microservice.Licenses.Application.Package.DataTransferO
 namespace CodeDesignPlus.Net.Microservice.Licenses.Rest.Controllers;
 
 /// <summary>
-/// La suscripción de la copropiedad autenticada: renovarla y cambiarla por una licencia mayor (pendings/735, 738).
+/// The subscription of the residential complex of the session: renew it, change it to a greater license and buy
+/// add-on packages.
 /// </summary>
 /// <remarks>
-/// Todo actúa sobre la copropiedad del token. Quién puede usarlo lo decide el RBAC (en Kappali, la administración desde
-/// Configuración › Organización); el micro no comprueba cargos.
+/// Every route acts on the residential complex of the token and needs one. The amounts are always computed by the
+/// server: show the quote before paying and send the same choice to pay.
 /// </remarks>
 /// <param name="mediator">Mediator instance for sending commands and queries.</param>
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands.</param>
@@ -24,15 +25,16 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Rest.Controllers;
 public class SubscriptionController(IMediator mediator, IMapper mapper, IUserContext userContext) : ControllerBase
 {
     /// <summary>
-    /// Renew the license of the authenticated tenant for one more period.
+    /// Renews the license
     /// </summary>
-    /// <param name="data">The order id, generated once per attempt by the client.</param>
+    /// <remarks>
+    /// Starts the payment of one more period of the current license, with its add-on packages. When the credit balance
+    /// covers the price, the renewal is confirmed without payment (<c>confirmedWithoutPayment</c>). If a renewal is
+    /// already waiting for its payment, that order is reused and returned.
+    /// </remarks>
+    /// <param name="data">The order identifier, generated once per attempt by the client, and the packages to renew.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">The payment was initiated (redirect to the provider) or, when the credit balance covers it, confirmed without payment.</response>
-    /// <response code="400">If the request is invalid or the license can no longer be renewed.</response>
-    /// <response code="401">If the user is not authenticated.</response>
-    /// <response code="403">If the user does not have permission.</response>
-    /// <response code="500">If an internal server error occurs.</response>
+    /// <returns>The payment was started, or the renewal was confirmed without payment.</returns>
     [HttpPost("renew")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PaymentResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
@@ -47,13 +49,15 @@ public class SubscriptionController(IMediator mediator, IMapper mapper, IUserCon
     }
 
     /// <summary>
-    /// Get the licenses the authenticated tenant can change to, each one with its quote.
+    /// Lists the licenses to change to
     /// </summary>
+    /// <remarks>
+    /// The greater licenses the residential complex can change to, cheapest first, each one with its quote: the price of
+    /// the new period, the credit for the unused part of the current license and what is left to pay. Empty when there
+    /// is no greater license.
+    /// </remarks>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">The licenses, cheapest first; empty when there is no greater license.</response>
-    /// <response code="401">If the user is not authenticated.</response>
-    /// <response code="403">If the user does not have permission.</response>
-    /// <response code="500">If an internal server error occurs.</response>
+    /// <returns>The licenses with their quote.</returns>
     [HttpGet("change-options")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<ChangeOptionDto>))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -67,15 +71,15 @@ public class SubscriptionController(IMediator mediator, IMapper mapper, IUserCon
     }
 
     /// <summary>
-    /// Change the license of the authenticated tenant to a greater one.
+    /// Changes to a greater license
     /// </summary>
-    /// <param name="data">The order id, generated once per attempt by the client, and the license to change to.</param>
+    /// <remarks>
+    /// Starts the payment of the change. The unused part of the current license is credited; when the credit covers the
+    /// price, the change is confirmed without payment and the rest stays as credit balance.
+    /// </remarks>
+    /// <param name="data">The order identifier, generated once per attempt by the client, and the license to change to.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">The payment was initiated (redirect to the provider) or, when the credit covers it, confirmed without payment.</response>
-    /// <response code="400">If the request is invalid or the license is not a greater one offered to the tenant.</response>
-    /// <response code="401">If the user is not authenticated.</response>
-    /// <response code="403">If the user does not have permission.</response>
-    /// <response code="500">If an internal server error occurs.</response>
+    /// <returns>The payment was started, or the change was confirmed without payment.</returns>
     [HttpPost("change")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PaymentResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
@@ -90,11 +94,15 @@ public class SubscriptionController(IMediator mediator, IMapper mapper, IUserCon
     }
 
     /// <summary>
-    /// Quote the renewal of the license with its add-on packages (pendings/739).
+    /// Quotes the renewal
     /// </summary>
-    /// <param name="data">The packages to renew; absent renews the current ones as they are.</param>
+    /// <remarks>
+    /// What renewing the license costs with the add-on packages chosen. Without packages in the body, the current ones are
+    /// renewed as they are.
+    /// </remarks>
+    /// <param name="data">The packages to renew.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">The quote of the renewal.</response>
+    /// <returns>The quote of the renewal.</returns>
     [HttpPost("renewal-quote")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RenewalQuoteDto))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
@@ -104,11 +112,15 @@ public class SubscriptionController(IMediator mediator, IMapper mapper, IUserCon
     }
 
     /// <summary>
-    /// Buy or extend an add-on package for the authenticated tenant (pendings/739).
+    /// Buys an add-on package
     /// </summary>
-    /// <param name="data">The order id, generated once per attempt by the client, the package and the chosen values.</param>
+    /// <remarks>
+    /// Buys a package, or extends one the residential complex already has, and starts its payment. When the credit covers
+    /// the price, the purchase is confirmed without payment.
+    /// </remarks>
+    /// <param name="data">The order identifier, generated once per attempt by the client, the package and the values chosen.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">The payment was initiated or, when the credit covers it, confirmed without payment.</response>
+    /// <returns>The payment was started, or the purchase was confirmed without payment.</returns>
     [HttpPost("packages")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PaymentResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
@@ -119,7 +131,7 @@ public class SubscriptionController(IMediator mediator, IMapper mapper, IUserCon
 }
 
 /// <summary>
-/// The body of the renewal quote.
+/// The add-on packages of a renewal quote.
 /// </summary>
-/// <param name="Packages">The packages to renew; absent renews the current ones as they are.</param>
+/// <param name="Packages">The packages to renew; null renews the current ones as they are, and an empty list renews none.</param>
 public sealed record RenewalQuoteRequest(List<PackageSelectionInput>? Packages);

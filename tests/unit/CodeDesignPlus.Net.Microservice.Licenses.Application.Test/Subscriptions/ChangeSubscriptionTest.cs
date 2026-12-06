@@ -50,7 +50,7 @@ public class ChangeSubscriptionTest
     public async Task Handle_ALicenseThatIsNotGreater_IsRejected()
     {
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => Handler().Handle(new ChangeSubscriptionCommand(Guid.NewGuid(), Same, null), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await Handler().Handle(new ChangeSubscriptionCommand(Guid.NewGuid(), Same, null), CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.LicenseIsNotAnUpgrade.GetCode(), exception.Code);

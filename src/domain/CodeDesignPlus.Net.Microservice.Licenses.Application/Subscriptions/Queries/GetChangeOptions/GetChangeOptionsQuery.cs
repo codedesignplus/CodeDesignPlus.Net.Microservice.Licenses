@@ -6,4 +6,4 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Subscriptions.Que
 /// Las licencias a las que se puede cambiar la copropiedad autenticada, cada una con su cotización (pendings/738).
 /// </summary>
 /// <param name="TenantId">La copropiedad (del token).</param>
-public record GetChangeOptionsQuery(Guid TenantId) : IRequest<List<ChangeOptionDto>>;
+public record GetChangeOptionsQuery(Guid TenantId) : IQuery<List<ChangeOptionDto>>;

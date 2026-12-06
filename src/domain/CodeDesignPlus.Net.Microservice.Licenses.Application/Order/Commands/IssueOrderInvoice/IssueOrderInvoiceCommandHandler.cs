@@ -42,10 +42,10 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Commands.Is
 /// <param name="notices">To whom the platform notices go.</param>
 /// <param name="tenantDocument">Which document types carry a check digit and how it is computed.</param>
 /// <param name="logger">The logger.</param>
-public class IssueOrderInvoiceCommandHandler(IOrderRepository orders, IElectronicInvoicingGrpc invoicing, IInboxGrpc inbox, IOptions<PlatformInvoicingOptions> options, IOptions<PlatformNoticeOptions> notices, IOptions<TenantDocumentOptions> tenantDocument, ILogger<IssueOrderInvoiceCommandHandler> logger) : IRequestHandler<IssueOrderInvoiceCommand>
+public class IssueOrderInvoiceCommandHandler(IOrderRepository orders, IElectronicInvoicingGrpc invoicing, IInboxGrpc inbox, IOptions<PlatformInvoicingOptions> options, IOptions<PlatformNoticeOptions> notices, IOptions<TenantDocumentOptions> tenantDocument, ILogger<IssueOrderInvoiceCommandHandler> logger) : ICommandHandler<IssueOrderInvoiceCommand>
 {
     /// <inheritdoc/>
-    public async Task Handle(IssueOrderInvoiceCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(IssueOrderInvoiceCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -55,7 +55,7 @@ public class IssueOrderInvoiceCommandHandler(IOrderRepository orders, IElectroni
         {
             logger.LogInformation("The platform invoicing is off: order {OrderId} is not invoiced.", request.OrderId);
 
-            return;
+            return Unit.Value;
         }
 
         var order = await orders.FindAsync<OrderAggregate>(request.OrderId, cancellationToken);
@@ -64,7 +64,7 @@ public class IssueOrderInvoiceCommandHandler(IOrderRepository orders, IElectroni
 
         if (!IsInvoiceable(order))
         {
-            return;
+            return Unit.Value;
         }
 
         var corrected = await CorrectedOrdersAsync(order, cancellationToken);
@@ -87,7 +87,7 @@ public class IssueOrderInvoiceCommandHandler(IOrderRepository orders, IElectroni
 
         if (order.Invoice!.State != ElectronicDocumentState.Requested)
         {
-            return;
+            return Unit.Value;
         }
 
         // With a single note the invoice waits for it, so the books read the correction before the new sale.
@@ -97,6 +97,8 @@ public class IssueOrderInvoiceCommandHandler(IOrderRepository orders, IElectroni
         await invoicing.IssueDocumentAsync(PlatformInvoice.Invoice(order, corrected, settings, precededBy), cancellationToken);
 
         logger.LogInformation("Invoice {DocumentId} of order {OrderId} was requested.", order.Invoice.DocumentId, order.Id);
+
+        return Unit.Value;
     }
 
     private bool IsInvoiceable(OrderAggregate order)

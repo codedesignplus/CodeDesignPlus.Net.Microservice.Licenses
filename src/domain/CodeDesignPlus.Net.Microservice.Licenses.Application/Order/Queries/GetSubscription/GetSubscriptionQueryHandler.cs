@@ -15,9 +15,9 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.Get
 /// Money amounts are returned in minor units; the client converts for display.
 /// </remarks>
 public class GetSubscriptionQueryHandler(IOrderRepository repository, ICreditBalanceRepository creditBalances, IOptions<SubscriptionOptions> options, IOptions<SecurityOptions> security)
-    : IRequestHandler<GetSubscriptionQuery, SubscriptionDto>
+    : IQueryHandler<GetSubscriptionQuery, SubscriptionDto>
 {
-    public async Task<SubscriptionDto> Handle(GetSubscriptionQuery request, CancellationToken cancellationToken)
+    public async ValueTask<SubscriptionDto> Handle(GetSubscriptionQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
         ApplicationGuard.GuidIsEmpty(request.TenantId, Errors.TenantIdIsRequired);

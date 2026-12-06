@@ -6,216 +6,245 @@ using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Subscriptions.DataTransferObjects;
 
 /// <summary>
-/// Una licencia a la que la copropiedad se puede cambiar, con su cotización (pendings/738).
+/// A license the residential complex can change to, with its quote. Amounts are in minor units of <c>currency</c>.
 /// </summary>
 /// <remarks>
-/// Los importes van en unidades mínimas de <see cref="Currency"/> (regla 04). <see cref="Price"/> es el precio completo
-/// con impuestos, que es el que se cobra y el que dice la factura; <see cref="Credit"/> y <see cref="CreditBalanceApplied"/>
-/// lo pagan en parte como anticipo, y <see cref="Total"/> es lo que queda por pagar en la pasarela. Si el crédito supera el
-/// precio, <see cref="Total"/> es cero y el sobrante queda como saldo a favor (<see cref="RemainingCreditBalance"/>).
+/// <c>price</c> is the full price with tax: what is charged and what the invoice says. <c>creditApplied</c> and <c>creditBalanceApplied</c>
+/// pay part of it in advance, and <c>total</c> is what is left to pay at the payment gateway. When the credit exceeds the price,
+/// <c>total</c> is zero and the rest stays as credit balance (<c>remainingCreditBalance</c>).
 /// </remarks>
 public class ChangeOptionDto
 {
     /// <summary>
-    /// La licencia del catálogo.
+    /// The identifier of the license in the catalog.
     /// </summary>
+    /// <example>2f9d4b7e-8a1c-4d3f-a5e2-6c0b9d8e7f14</example>
     public Guid LicenseId { get; set; }
 
     /// <summary>
-    /// Su nombre.
+    /// The name of the license.
     /// </summary>
+    /// <example>Élite</example>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// Su descripción corta.
+    /// The one-line pitch of the license.
     /// </summary>
+    /// <example>Every module of Kappali, for large residential complexes and mixed-use buildings.</example>
     public string ShortDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// Su descripción.
+    /// What the license includes.
     /// </summary>
+    /// <example>Everything in Estándar plus assemblies, the council, coexistence and the regulations.</example>
     public string Description { get; set; } = string.Empty;
 
     /// <summary>
-    /// Su icono.
+    /// The icon of the license.
     /// </summary>
     public Icon Icon { get; set; } = null!;
 
     /// <summary>
-    /// Si es la licencia destacada.
+    /// Whether it is the recommended license.
     /// </summary>
+    /// <example>true</example>
     public bool IsPopular { get; set; }
 
     /// <summary>
-    /// Si es una licencia a medida: privada (no se ve en la landing) y ofrecida a esta copropiedad (pendings/464).
+    /// Whether it is a tailored license: private and offered to this residential complex.
     /// </summary>
+    /// <example>false</example>
     public bool IsTailored { get; set; }
 
     /// <summary>
-    /// La periodicidad: la misma de la copropiedad.
+    /// How often it is billed: the same as the current license.
     /// </summary>
+    /// <example>Annually</example>
     public BillingType BillingType { get; set; }
 
     /// <summary>
-    /// La moneda de los importes.
+    /// The ISO 4217 currency of the amounts.
     /// </summary>
+    /// <example>COP</example>
     public string Currency { get; set; } = string.Empty;
 
     /// <summary>
-    /// El precio completo del periodo nuevo, con impuestos.
+    /// The full price of the new period, tax included.
     /// </summary>
+    /// <example>892500000</example>
     public long Price { get; set; }
 
     /// <summary>
-    /// La base del precio, sin impuestos.
+    /// The price before tax.
     /// </summary>
+    /// <example>750000000</example>
     public long PriceSubTotal { get; set; }
 
     /// <summary>
-    /// Los impuestos del precio.
+    /// The tax of the price.
     /// </summary>
+    /// <example>142500000</example>
     public long PriceTax { get; set; }
 
     /// <summary>
-    /// Cómo trata el impuesto el precio: gravado, excluido o exento (pendings/662).
+    /// Whether the price is taxed, excluded or exempt.
     /// </summary>
+    /// <example>Taxed</example>
     public TaxTreatment TaxTreatment { get; set; }
 
     /// <summary>
-    /// La tarifa del impuesto en puntos básicos; cero si no es gravado.
+    /// The tax rate, in basis points; zero unless the price is taxed.
     /// </summary>
+    /// <example>1900</example>
     public int TaxBasisPoints { get; set; }
 
     /// <summary>
-    /// La base legal de un precio excluido o exento.
+    /// The legal basis of an excluded or exempt price; null when it is taxed.
     /// </summary>
     public string? TaxLegalBasis { get; set; }
 
     /// <summary>
-    /// El crédito por lo no prestado de la licencia actual, con su IVA: la base no prestada más el IVA que se pagó por
-    /// ella (pendings/738).
+    /// The credit for the part of the current license not yet used: the unused base plus the tax paid for it.
     /// </summary>
+    /// <example>178989040</example>
     public long Credit { get; set; }
 
     /// <summary>
-    /// El IVA incluido en <see cref="Credit"/>.
+    /// The tax included in <c>credit</c>.
     /// </summary>
+    /// <example>28578082</example>
     public long CreditTax { get; set; }
 
     /// <summary>
-    /// La parte del crédito que paga este precio (el crédito, hasta el precio).
+    /// The part of the credit that pays this price (the credit, up to the price).
     /// </summary>
+    /// <example>178989040</example>
     public long CreditApplied { get; set; }
 
     /// <summary>
-    /// La parte del saldo a favor que paga este precio.
+    /// The part of the credit balance that pays this price.
     /// </summary>
+    /// <example>0</example>
     public long CreditBalanceApplied { get; set; }
 
     /// <summary>
-    /// Lo que queda por pagar en la pasarela; cero si el crédito y el saldo a favor lo cubren.
+    /// What is left to pay at the payment gateway; zero when the credit and the credit balance cover it.
     /// </summary>
+    /// <example>713510960</example>
     public long Total { get; set; }
 
     /// <summary>
-    /// El saldo a favor que quedará después del cambio.
+    /// The credit balance left after the change.
     /// </summary>
+    /// <example>0</example>
     public long RemainingCreditBalance { get; set; }
 
     /// <summary>
-    /// El detalle del crédito: lo no prestado de cada periodo pagado.
+    /// The detail of the credit: the unused part of each paid period.
     /// </summary>
     public List<CreditedPeriodDto> CreditDetail { get; set; } = [];
 
     /// <summary>
-    /// Los módulos que gana.
+    /// The modules the residential complex gains.
     /// </summary>
     public List<ModuleDto> GainedModules { get; set; } = [];
 
     /// <summary>
-    /// Los atributos que gana o que suben, con el valor de la licencia nueva.
+    /// The attributes it gains or that go up, with the value of the new license.
     /// </summary>
+    /// <example>{"Soporte":"Gerente de cuenta y soporte prioritario"}</example>
     public Dictionary<string, string> GainedAttributes { get; set; } = [];
 
     /// <summary>
-    /// Todos sus módulos.
+    /// All the modules of the license.
     /// </summary>
     public List<ModuleDto> Modules { get; set; } = [];
 
     /// <summary>
-    /// Todos sus atributos.
+    /// All the attributes of the license.
     /// </summary>
+    /// <example>{"Ideal para":"Conjuntos de más de 300 unidades","Soporte":"Gerente de cuenta y soporte prioritario"}</example>
     public Dictionary<string, string> Attributes { get; set; } = [];
 
     /// <summary>
-    /// Los paquetes vigentes recotizados al periodo nuevo, con licencia anual (pendings/739); vacío con licencia mensual,
-    /// cuyos paquetes siguen como están.
+    /// With an annual license, the packages in force quoted again for the new period; empty with a monthly license, whose packages stay as they are.
     /// </summary>
     public List<PackageQuoteDto> Packages { get; set; } = [];
 
     /// <summary>
-    /// El precio completo de esos paquetes con impuestos. <see cref="Total"/> ya lo incluye.
+    /// The full price of those packages, tax included. <c>total</c> already includes it.
     /// </summary>
+    /// <example>0</example>
     public long PackagesTotal { get; set; }
 }
 
 /// <summary>
-/// Lo no prestado de un periodo pagado (pendings/738).
+/// The unused part of a paid period.
 /// </summary>
 public class CreditedPeriodDto
 {
     /// <summary>
-    /// La orden de ese periodo.
+    /// The order of that period.
     /// </summary>
+    /// <example>c4f2a8e1-7b3d-4a9c-8e5f-2b6d1a0c9e73</example>
     public Guid OrderId { get; set; }
 
     /// <summary>
-    /// Desde cuándo no se presta.
+    /// From when the period is no longer used.
     /// </summary>
+    /// <example>2027-05-21T05:00:00Z</example>
     public Instant From { get; set; }
 
     /// <summary>
-    /// El fin de ese periodo.
+    /// The end of that period.
     /// </summary>
+    /// <example>2027-11-20T14:07:40Z</example>
     public Instant To { get; set; }
 
     /// <summary>
-    /// Los días que no se prestan.
+    /// The days not used.
     /// </summary>
+    /// <example>183</example>
     public int UnusedDays { get; set; }
 
     /// <summary>
-    /// Los días del periodo.
+    /// The days of the period.
     /// </summary>
+    /// <example>365</example>
     public int PeriodDays { get; set; }
 
     /// <summary>
-    /// La base facturada de ese periodo, sin impuestos.
+    /// The base invoiced for that period, before tax.
     /// </summary>
+    /// <example>300000000</example>
     public long Base { get; set; }
 
     /// <summary>
-    /// La base que se acredita, sin impuestos.
+    /// The base credited, before tax.
     /// </summary>
+    /// <example>150410958</example>
     public long Amount { get; set; }
 
     /// <summary>
-    /// El IVA que se acredita, con la tarifa de la factura de ese periodo.
+    /// The tax credited, at the rate of the invoice of that period.
     /// </summary>
+    /// <example>28578082</example>
     public long Tax { get; set; }
 
     /// <summary>
-    /// La tarifa de esa factura, en puntos básicos; cero si no fue gravada.
+    /// The tax rate of that invoice, in basis points; zero when it was not taxed.
     /// </summary>
+    /// <example>1900</example>
     public int TaxBasisPoints { get; set; }
 
     /// <summary>
-    /// Lo que se acredita en total: la base más su IVA.
+    /// What is credited: the base plus its tax.
     /// </summary>
+    /// <example>178989040</example>
     public long Total { get; set; }
 
     /// <summary>
-    /// La línea de paquete acreditada; nula si es la licencia (pendings/739).
+    /// The package line credited; null for the license.
     /// </summary>
     public Guid? LineId { get; set; }
 }

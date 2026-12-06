@@ -4,88 +4,101 @@ using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.DataTransferObjects;
 
 /// <summary>
-/// Flattened DTO for the License snapshot within a Subscription response.
-/// Money amounts are expressed in MINOR units (cents). The client converts for display.
+/// The license of a subscription, as it was bought. Amounts are in minor units of the currency.
 /// </summary>
 public class SubscriptionLicenseDto
 {
     /// <summary>
-    /// The original unique identifier of the license in the catalog.
+    /// The identifier of the license in the catalog.
     /// </summary>
+    /// <example>7a1c0e52-4b3d-4f6a-9c1e-2d5b8f3a6e01</example>
     public Guid Id { get; set; }
 
     /// <summary>
-    /// The name of the license at the time of purchase.
+    /// The name of the license when it was bought.
     /// </summary>
+    /// <example>Estándar</example>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// The final total cost including taxes, expressed in the main currency unit (e.g., 150000.00 for COP).
+    /// What the license costs per period, tax included.
     /// </summary>
+    /// <example>357000000</example>
     public long Total { get; set; }
 
     /// <summary>
-    /// The applied tax amount, expressed in the main currency unit.
+    /// The tax of the license per period.
     /// </summary>
+    /// <example>57000000</example>
     public long Tax { get; set; }
 
     /// <summary>
-    /// The base cost before taxes, expressed in the main currency unit.
+    /// The price of the license per period before tax.
     /// </summary>
+    /// <example>300000000</example>
     public long SubTotal { get; set; }
 
     /// <summary>
-    /// The ISO 4217 currency code (e.g., "COP", "USD").
+    /// The ISO 4217 currency of the amounts.
     /// </summary>
+    /// <example>COP</example>
     public string Currency { get; set; } = string.Empty;
 
     /// <summary>
-    /// The billing type (e.g., Monthly, Yearly).
+    /// How often the license is billed.
     /// </summary>
+    /// <example>Annually</example>
     public BillingType BillingType { get; set; }
 
     /// <summary>
-    /// The billing cycle model (e.g., FlatRate, PerUser, PerActiveUser).
+    /// What the license is charged for.
     /// </summary>
+    /// <example>FlatRate</example>
     public BillingModel BillingModel { get; set; }
 
     /// <summary>
-    /// Full description of what the license includes.
+    /// What the license includes.
     /// </summary>
+    /// <example>Everything in Esencial plus common area bookings, parking, storage rooms, vehicles, move-ins and the front desk.</example>
     public string Description { get; set; } = string.Empty;
 
     /// <summary>
-    /// Brief summary for UI cards or quick overviews.
+    /// The one-line pitch of the license.
     /// </summary>
+    /// <example>Ideal for residential complexes that manage common areas, parking and visitors.</example>
     public string ShortDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// The visual icon associated with this license tier.
+    /// The icon of the license.
     /// </summary>
     public Icon Icon { get; set; } = null!;
 
     /// <summary>
-    /// Terms of Service tied to this license.
+    /// The terms of service accepted with the license, in Markdown.
     /// </summary>
+    /// <example>1. The service is provided as software in the cloud...</example>
     public string TermsOfService { get; set; } = string.Empty;
 
     /// <summary>
-    /// Whether this license is marked as "popular" or "recommended".
+    /// Whether the license was the recommended one.
     /// </summary>
+    /// <example>false</example>
     public bool IsPopular { get; set; }
 
     /// <summary>
-    /// Whether this license should be visible on the landing/pricing page.
+    /// Whether the license is public.
     /// </summary>
+    /// <example>true</example>
     public bool ShowInLandingPage { get; set; }
 
     /// <summary>
-    /// Custom key-value attributes (e.g., "MaxUsers": "50").
+    /// Limits and features of the license, as text by key.
     /// </summary>
+    /// <example>{"Ideal para":"Conjuntos de 50 a 300 unidades","Soporte":"Correo y chat en horario hábil"}</example>
     public Dictionary<string, string> Attributes { get; set; } = [];
 
     /// <summary>
-    /// Modules included in this license at purchase time.
+    /// The modules of the license when it was bought.
     /// </summary>
     public List<LicenseModule> Modules { get; set; } = [];
 }

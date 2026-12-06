@@ -4,9 +4,9 @@ using CodeDesignPlus.Net.Microservice.Licenses.Application.Order.DataTransferObj
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.GetMyOrders;
 
 public class GetMyOrdersQueryHandler(IOrderRepository repository, IMapper mapper, IUserContext user) 
-    : IRequestHandler<GetMyOrdersQuery, Pagination<OrderDto>>
+    : IQueryHandler<GetMyOrdersQuery, Pagination<OrderDto>>
 {
-    public async Task<Pagination<OrderDto>> Handle(GetMyOrdersQuery request, CancellationToken cancellationToken)
+    public async ValueTask<Pagination<OrderDto>> Handle(GetMyOrdersQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

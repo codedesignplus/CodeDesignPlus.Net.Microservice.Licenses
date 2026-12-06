@@ -7,114 +7,128 @@ using CodeDesignPlus.Net.Core.Abstractions.Attributes;
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Package.DataTransferObjects;
 
 /// <summary>
-/// Un paquete complementario del catálogo (pendings/739). Lectura: importes en unidades mínimas de <see cref="Currency"/>
-/// y la tarifa en puntos básicos (reglas 04 y 05).
+/// An add-on package of the catalog: extra features a residential complex buys on top of its license. Amounts are in minor units of <c>currency</c> and the tax rate in basis points.
 /// </summary>
 public class PackageDto : IDtoBase
 {
     /// <summary>
-    /// El identificador.
+    /// The identifier of the package.
     /// </summary>
+    /// <example>7390a001-0000-4000-8000-000000000001</example>
     public Guid Id { get; set; }
 
     /// <summary>
-    /// El nombre.
+    /// The name of the package.
     /// </summary>
+    /// <example>Virtual Básico</example>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// La descripción corta.
+    /// The one-line pitch of the package.
     /// </summary>
+    /// <example>Virtual room for 3 assemblies, 12 council meetings and 4 committee meetings a year, with recording of the assemblies.</example>
     public string ShortDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// La descripción.
+    /// What the package includes and how long it lasts.
     /// </summary>
+    /// <example>Virtual meeting room for the residential complex for 12 months from the purchase; with an annual license, it ends together with the license.</example>
     public string Description { get; set; } = string.Empty;
 
     /// <summary>
-    /// El ícono.
+    /// The icon of the package.
     /// </summary>
     public Icon Icon { get; set; } = null!;
 
     /// <summary>
-    /// Si está activo.
+    /// Whether the package can be bought.
     /// </summary>
+    /// <example>true</example>
     public bool IsActive { get; set; }
 
     /// <summary>
-    /// Si se destaca.
+    /// Whether the screens highlight the package.
     /// </summary>
+    /// <example>false</example>
     public bool IsPopular { get; set; }
 
     /// <summary>
-    /// Si es público.
+    /// Whether the package is public.
     /// </summary>
+    /// <example>true</example>
     public bool ShowInLandingPage { get; set; }
 
     /// <summary>
-    /// Las copropiedades a las que se ofrece si es privado.
+    /// For a private package, the tenants it is offered to.
     /// </summary>
     public List<LicenseOfferDto> OfferedTo { get; set; } = [];
 
     /// <summary>
-    /// Fijo o configurable.
+    /// <c>Fixed</c> or <c>Configurable</c>.
     /// </summary>
+    /// <example>Fixed</example>
     public PackageKind Kind { get; set; }
 
     /// <summary>
-    /// La moneda.
+    /// The ISO 4217 currency of the amounts.
     /// </summary>
+    /// <example>COP</example>
     public string Currency { get; set; } = string.Empty;
 
     /// <summary>
-    /// El precio del fijo, o la base del configurable.
+    /// The price of a fixed package, or the starting price of a configurable one, before tax.
     /// </summary>
+    /// <example>199000000</example>
     public long BasePrice { get; set; }
 
     /// <summary>
-    /// El piso del configurable.
+    /// The lowest price a configurable package is sold for, before tax; zero for none.
     /// </summary>
+    /// <example>0</example>
     public long MinimumPrice { get; set; }
 
     /// <summary>
-    /// El tratamiento del impuesto.
+    /// Whether the package is taxed, excluded or exempt.
     /// </summary>
+    /// <example>Taxed</example>
     public TaxTreatment TaxTreatment { get; set; }
 
     /// <summary>
-    /// La tarifa en puntos básicos.
+    /// The tax rate, in basis points.
     /// </summary>
+    /// <example>1900</example>
     public int TaxBasisPoints { get; set; }
 
     /// <summary>
-    /// La base legal de un excluido o exento.
+    /// The legal basis of an excluded or exempt package; null when it is taxed.
     /// </summary>
     public string? TaxLegalBasis { get; set; }
 
     /// <summary>
-    /// El concepto de la factura.
+    /// The concept the electronic invoice of the package carries.
     /// </summary>
+    /// <example>Sala virtual de reuniones Kappali (SaaS), paquete Virtual Básico</example>
     public string InvoiceConcept { get; set; } = string.Empty;
 
     /// <summary>
-    /// Los atributos del fijo.
+    /// The attributes a fixed package adds to the license.
     /// </summary>
     public List<PackageAttributeDto> Attributes { get; set; } = [];
 
     /// <summary>
-    /// Los componentes del configurable.
+    /// The components the buyer chooses in a configurable package.
     /// </summary>
     public List<PackageComponentDto> Components { get; set; } = [];
 
     /// <summary>
-    /// El precio del fijo, o el del configurable con sus valores por defecto.
+    /// The price of a fixed package, or of a configurable one with its default values.
     /// </summary>
     public PackagePriceDto Price { get; set; } = new();
 
     /// <summary>
-    /// Si es un consumible: quien ya lo tiene lo amplía sumándole unidades y paga solo lo añadido (pendings/744).
+    /// Whether the package is used up: whoever already has it extends it by adding units and pays only what is added.
     /// </summary>
+    /// <example>false</example>
     public bool IsConsumable { get; set; }
 
     /// <summary>
@@ -164,23 +178,26 @@ public class PackageDto : IDtoBase
 }
 
 /// <summary>
-/// Un atributo de un paquete.
+/// An attribute a package adds to the license.
 /// </summary>
 public class PackageAttributeDto
 {
     /// <summary>
-    /// La clave.
+    /// The key of the attribute, as the platform reads it.
     /// </summary>
+    /// <example>assemblies_number_meetings</example>
     public string Key { get; set; } = string.Empty;
 
     /// <summary>
-    /// El valor como texto.
+    /// The value, as text.
     /// </summary>
+    /// <example>3</example>
     public string Value { get; set; } = string.Empty;
 
     /// <summary>
-    /// Cómo se combina con el de la licencia.
+    /// How it combines with the same attribute of the license: <c>Sum</c>, <c>Max</c> or <c>Or</c>.
     /// </summary>
+    /// <example>Sum</example>
     public AttributeCombination Combine { get; set; }
 
     /// <summary>
@@ -192,85 +209,96 @@ public class PackageAttributeDto
 }
 
 /// <summary>
-/// Un componente de un paquete configurable.
+/// A component of a configurable package: something the buyer chooses, with its price.
 /// </summary>
 public class PackageComponentDto
 {
     /// <summary>
-    /// La clave del atributo.
+    /// The key of the attribute the component sets.
     /// </summary>
+    /// <example>assemblies_max_participants</example>
     public string Key { get; set; } = string.Empty;
 
     /// <summary>
-    /// Cantidad, tramos, sí/no o cantidad por tramos de volumen.
+    /// <c>Quantity</c>, <c>Tiered</c>, <c>Toggle</c> or <c>Volume</c>.
     /// </summary>
+    /// <example>Tiered</example>
     public PackageComponentKind Kind { get; set; }
 
     /// <summary>
-    /// Cómo se combina.
+    /// How it combines with the same attribute of the license: <c>Sum</c>, <c>Max</c> or <c>Or</c>.
     /// </summary>
+    /// <example>Max</example>
     public AttributeCombination Combine { get; set; }
 
     /// <summary>
-    /// El mínimo de una cantidad.
+    /// The minimum of a quantity.
     /// </summary>
+    /// <example>0</example>
     [NotMoney]
     public long Min { get; set; }
 
     /// <summary>
-    /// El máximo de una cantidad.
+    /// The maximum of a quantity.
     /// </summary>
+    /// <example>6</example>
     [NotMoney]
     public long Max { get; set; }
 
     /// <summary>
-    /// El paso de una cantidad.
+    /// The step of a quantity.
     /// </summary>
+    /// <example>1</example>
     [NotMoney]
     public long Step { get; set; }
 
     /// <summary>
-    /// El valor por defecto.
+    /// The value chosen by default.
     /// </summary>
+    /// <example>1</example>
     [NotMoney]
     public long Default { get; set; }
 
     /// <summary>
-    /// El precio de una unidad o del sí, en unidades mínimas.
+    /// The price of one unit of a quantity, or of the yes of a toggle, in minor units.
     /// </summary>
+    /// <example>1500000</example>
     public long UnitPrice { get; set; }
 
     /// <summary>
-    /// La cantidad por cuyas unidades se multiplica el precio.
+    /// The key of the quantity whose units multiply the price; null when the price is not multiplied.
     /// </summary>
+    /// <example>assemblies_number_meetings</example>
     public string? PerUnitOf { get; set; }
 
     /// <summary>
-    /// El sí/no que enciende una cantidad mayor que cero.
+    /// The key of the yes/no attribute a quantity greater than zero turns on.
     /// </summary>
+    /// <example>assemblies_virtual_enable</example>
     public string? EnableKey { get; set; }
 
     /// <summary>
-    /// Si el sí/no va siempre encendido.
+    /// Whether a toggle is always on.
     /// </summary>
+    /// <example>true</example>
     public bool Required { get; set; }
 
     /// <summary>
-    /// Los tramos. En una cantidad por tramos de volumen, cada uno aplica desde su <see cref="PackageTierDto.Value"/> hasta
-    /// donde empieza el siguiente.
+    /// The tiers. In a volume component, each one applies from its <c>value</c> up to where the next one starts.
     /// </summary>
     public List<PackageTierDto> Tiers { get; set; } = [];
 
     /// <summary>
-    /// Cuántas unidades del atributo entrega, y cobra, cada unidad elegida en una cantidad por tramos de volumen
-    /// (pendings/744); 1 en los demás.
+    /// In a volume component, how many units of the attribute each chosen unit delivers and charges; 1 in the others.
     /// </summary>
+    /// <example>1</example>
     [NotMoney]
     public long Multiplier { get; set; } = 1;
 
     /// <summary>
-    /// Si lo que entrega se gasta: ampliarlo es comprar más unidades, sin crédito por tiempo (pendings/744).
+    /// Whether what the component delivers is used up: extending it means buying more units, with no credit for time.
     /// </summary>
+    /// <example>false</example>
     public bool Consumable { get; set; }
 
     /// <summary>
@@ -298,38 +326,43 @@ public class PackageComponentDto
 }
 
 /// <summary>
-/// Un tramo.
+/// A tier of a component.
 /// </summary>
 public class PackageTierDto
 {
     /// <summary>
-    /// El valor del tramo, o la cantidad desde la que aplica un tramo de volumen.
+    /// The value of the tier; in a volume component, the quantity from which it applies.
     /// </summary>
+    /// <example>200</example>
     public long Value { get; set; }
 
     /// <summary>
-    /// Su precio en unidades mínimas; en un tramo de volumen, el de cada unidad entregada.
+    /// The price of the tier, in minor units; in a volume component, the price of each unit delivered.
     /// </summary>
+    /// <example>88000000</example>
     public long Price { get; set; }
 }
 
 /// <summary>
-/// Un precio con su impuesto, en unidades mínimas.
+/// A price with its tax, in minor units.
 /// </summary>
 public class PackagePriceDto
 {
     /// <summary>
-    /// La base.
+    /// The price before tax.
     /// </summary>
+    /// <example>199000000</example>
     public long SubTotal { get; set; }
 
     /// <summary>
-    /// El impuesto.
+    /// The tax.
     /// </summary>
+    /// <example>37810000</example>
     public long Tax { get; set; }
 
     /// <summary>
-    /// El total.
+    /// The price, tax included.
     /// </summary>
+    /// <example>236810000</example>
     public long Total { get; set; }
 }

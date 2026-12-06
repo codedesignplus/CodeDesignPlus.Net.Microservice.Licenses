@@ -163,7 +163,7 @@ public class RecordElectronicDocumentCommandHandlersTest
     public async Task Handle_RejectedWithoutTheRole_FailsSoTheMessageIsRetried()
     {
         // Act & Assert
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Rejected(Guid.Empty).Handle(Rejection(), CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await Rejected(Guid.Empty).Handle(Rejection(), CancellationToken.None));
     }
 
     /// <summary>
@@ -275,6 +275,6 @@ public class RecordElectronicDocumentCommandHandlersTest
         var xml = new FileAttachment(Guid.NewGuid(), "SETP990000001.xml", "platform-electronic-documents");
 
         // Act & Assert
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Files().Handle(new RecordElectronicDocumentFilesCommand(InvoiceId, Reference, xml, null, null, At), CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await Files().Handle(new RecordElectronicDocumentFilesCommand(InvoiceId, Reference, xml, null, null, At), CancellationToken.None));
     }
 }

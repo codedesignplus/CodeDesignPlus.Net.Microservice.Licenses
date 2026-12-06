@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.License.Commands.AddModule;
 
-public class AddModuleCommandHandler(ILicenseRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<AddModuleCommand>
+public class AddModuleCommandHandler(ILicenseRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<AddModuleCommand>
 {
-    public async Task Handle(AddModuleCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(AddModuleCommand request, CancellationToken cancellationToken)
     {        
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -17,5 +17,7 @@ public class AddModuleCommandHandler(ILicenseRepository repository, IUserContext
         await pubsub.PublishAsync(license.GetAndClearEvents(), cancellationToken);
 
         await cacheManager.RemoveAsync(license.Id.ToString());
+
+        return Unit.Value;
     }
 }

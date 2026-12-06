@@ -9,7 +9,7 @@ using CodeDesignPlus.Net.Microservice.Licenses.Application.Test.Order;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.ServiceDomain;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Logging;
 using Xunit;
 using GrpcPayment = CodeDesignPlus.Net.gRpc.Clients.Services.Payment;

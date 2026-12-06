@@ -7,9 +7,9 @@ using CodeDesignPlus.Net.ValueObjects.Financial;
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.License.Commands.UpdateLicense;
 
-public class UpdateLicenseCommandHandler(ILicenseRepository repository, IOrderRepository orders, IUserContext user, IPubSub pubsub, IMapper mapper, ICacheManager cacheManager, ICurrencyGrpc currencyGrpc) : IRequestHandler<UpdateLicenseCommand>
+public class UpdateLicenseCommandHandler(ILicenseRepository repository, IOrderRepository orders, IUserContext user, IPubSub pubsub, IMapper mapper, ICacheManager cacheManager, ICurrencyGrpc currencyGrpc) : ICommandHandler<UpdateLicenseCommand>
 {
-    public async Task Handle(UpdateLicenseCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateLicenseCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -42,6 +42,8 @@ public class UpdateLicenseCommandHandler(ILicenseRepository repository, IOrderRe
         await pubsub.PublishAsync(license.GetAndClearEvents(), cancellationToken);
 
         await cacheManager.RemoveAsync(request.Id.ToString());
+
+        return Unit.Value;
     }
 
     private async Task<List<Price>> GetPricesAsync(List<PriceInput> data, CancellationToken cancellationToken)

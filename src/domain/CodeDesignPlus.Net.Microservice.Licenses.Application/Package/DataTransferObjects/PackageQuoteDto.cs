@@ -6,124 +6,143 @@ using CodeDesignPlus.Net.Core.Abstractions.Attributes;
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Package.DataTransferObjects;
 
 /// <summary>
-/// La cotización de un paquete, calculada siempre por ms-licenses (pendings/739, regla 06). Importes en unidades mínimas.
+/// The quote of an add-on package, always computed by the server. Amounts are in minor units of <c>currency</c>.
 /// </summary>
 public class PackageQuoteDto
 {
     /// <summary>
-    /// El paquete.
+    /// The identifier of the package.
     /// </summary>
+    /// <example>7390a001-0000-4000-8000-000000000001</example>
     public Guid PackageId { get; set; }
 
     /// <summary>
-    /// Su nombre.
+    /// The name of the package.
     /// </summary>
+    /// <example>Virtual Básico</example>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// Fijo o configurable.
+    /// <c>Fixed</c> or <c>Configurable</c>.
     /// </summary>
+    /// <example>Fixed</example>
     public PackageKind Kind { get; set; }
 
     /// <summary>
-    /// La moneda.
+    /// The ISO 4217 currency of the amounts.
     /// </summary>
+    /// <example>COP</example>
     public string Currency { get; set; } = string.Empty;
 
     /// <summary>
-    /// Lo elegido, completo con los valores por defecto.
+    /// The values chosen, completed with the defaults.
     /// </summary>
+    /// <example>{}</example>
     public Dictionary<string, string> Selections { get; set; } = [];
 
     /// <summary>
-    /// El aporte de cada componente.
+    /// What each component adds to the price.
     /// </summary>
     public List<PackageQuoteLineDto> Lines { get; set; } = [];
 
     /// <summary>
-    /// El precio del fijo o la base del configurable.
+    /// The price of a fixed package, or the starting price of a configurable one, before tax.
     /// </summary>
+    /// <example>199000000</example>
     public long BasePrice { get; set; }
 
     /// <summary>
-    /// Si se cobró el mínimo.
+    /// Whether the minimum price of the package was charged.
     /// </summary>
+    /// <example>false</example>
     public bool MinimumApplied { get; set; }
 
     /// <summary>
-    /// La base sin impuestos.
+    /// The price before tax.
     /// </summary>
+    /// <example>199000000</example>
     public long SubTotal { get; set; }
 
     /// <summary>
-    /// El tratamiento del impuesto.
+    /// Whether the package is taxed, excluded or exempt.
     /// </summary>
+    /// <example>Taxed</example>
     public TaxTreatment TaxTreatment { get; set; }
 
     /// <summary>
-    /// La tarifa en puntos básicos.
+    /// The tax rate, in basis points.
     /// </summary>
+    /// <example>1900</example>
     public int TaxBasisPoints { get; set; }
 
     /// <summary>
-    /// El impuesto.
+    /// The tax.
     /// </summary>
+    /// <example>37810000</example>
     public long Tax { get; set; }
 
     /// <summary>
-    /// El total.
+    /// The price, tax included.
     /// </summary>
+    /// <example>236810000</example>
     public long Total { get; set; }
 
     /// <summary>
-    /// Los atributos que aporta.
+    /// The attributes the package adds to the license.
     /// </summary>
     public List<PackageAttributeDto> Attributes { get; set; } = [];
 
     /// <summary>
-    /// En una ampliación, la línea que reemplaza.
+    /// When extending a package, the package line it replaces.
     /// </summary>
     public Guid? ReplacesLineId { get; set; }
 
     /// <summary>
-    /// Si se suma a un paquete consumible que la copropiedad ya tiene (pendings/744): <see cref="Lines"/> y los importes
-    /// son solo lo añadido, sin crédito; <see cref="Selections"/> y <see cref="Attributes"/>, el total con que queda.
+    /// Whether it adds to a used-up package the residential complex already has: <c>lines</c> and the amounts are only what is added, with no credit; <c>selections</c> and <c>attributes</c> are the total it ends with.
     /// </summary>
+    /// <example>false</example>
     public bool IsAddition { get; set; }
 
     /// <summary>
-    /// Lo no usado de la línea reemplazada, con su IVA.
+    /// When extending a package, the unused part of the line it replaces, tax included.
     /// </summary>
+    /// <example>0</example>
     public long Credit { get; set; }
 
     /// <summary>
-    /// El IVA de ese crédito.
+    /// The tax included in <c>credit</c>.
     /// </summary>
+    /// <example>0</example>
     public long CreditTax { get; set; }
 
     /// <summary>
-    /// El saldo a favor que se aplica.
+    /// The credit balance of the residential complex applied.
     /// </summary>
+    /// <example>0</example>
     public long CreditBalanceApplied { get; set; }
 
     /// <summary>
-    /// Lo que se cobra por la pasarela.
+    /// What the payment gateway charges.
     /// </summary>
+    /// <example>236810000</example>
     public long AmountDue { get; set; }
 
     /// <summary>
-    /// El saldo a favor que queda después.
+    /// The credit balance left afterwards.
     /// </summary>
+    /// <example>0</example>
     public long RemainingCreditBalance { get; set; }
 
     /// <summary>
-    /// Desde cuándo cuenta, si se cotiza para una copropiedad.
+    /// From when the package counts, when quoted for a residential complex; null without a session.
     /// </summary>
+    /// <example>2026-12-05T15:00:00Z</example>
     public Instant? PeriodStart { get; set; }
 
     /// <summary>
-    /// Hasta cuándo cuenta, si se cotiza para una copropiedad.
+    /// Until when the package counts, when quoted for a residential complex; null without a session.
     /// </summary>
+    /// <example>2027-11-20T14:07:40Z</example>
     public Instant? PeriodEnd { get; set; }
 
     /// <summary>
@@ -153,140 +172,162 @@ public class PackageQuoteDto
 }
 
 /// <summary>
-/// El aporte de un componente.
+/// What a component adds to the price of a package.
 /// </summary>
 public class PackageQuoteLineDto
 {
     /// <summary>
-    /// La clave.
+    /// The key of the component.
     /// </summary>
+    /// <example>assemblies_max_participants</example>
     public string Key { get; set; } = string.Empty;
 
     /// <summary>
-    /// El valor elegido.
+    /// The value chosen.
     /// </summary>
+    /// <example>200</example>
     public string Value { get; set; } = string.Empty;
 
     /// <summary>
-    /// Las unidades por las que se multiplicó; al sumar a un consumible, solo las añadidas.
+    /// The units the price was multiplied by; when adding to a used-up package, only the units added.
     /// </summary>
+    /// <example>3</example>
     [NotMoney]
     public long Units { get; set; }
 
     /// <summary>
-    /// El precio de una unidad.
+    /// The price of one unit.
     /// </summary>
+    /// <example>88000000</example>
     public long UnitPrice { get; set; }
 
     /// <summary>
-    /// El aporte.
+    /// What the component adds to the price.
     /// </summary>
+    /// <example>264000000</example>
     public long Amount { get; set; }
 }
 
 /// <summary>
-/// Un paquete de una orden o de la suscripción (pendings/739). Importes en unidades mínimas.
+/// An add-on package of an order or of a subscription. Amounts are in minor units of <c>currency</c>.
 /// </summary>
 public class PackageLineDto
 {
     /// <summary>
-    /// La línea.
+    /// The identifier of the package line.
     /// </summary>
+    /// <example>3c8e1f5a-0b7d-4a2e-9f6c-8d4b2a1e7c50</example>
     public Guid LineId { get; set; }
 
     /// <summary>
-    /// La orden que la pagó.
+    /// The order that paid it.
     /// </summary>
+    /// <example>e7b3d9a2-5c1f-4e8a-b2d6-9f0c4a7e1b35</example>
     public Guid? OrderId { get; set; }
 
     /// <summary>
-    /// El paquete del catálogo.
+    /// The identifier of the package in the catalog.
     /// </summary>
+    /// <example>7390a001-0000-4000-8000-000000000001</example>
     public Guid PackageId { get; set; }
 
     /// <summary>
-    /// Su nombre al comprarlo.
+    /// The name of the package when it was bought.
     /// </summary>
+    /// <example>Virtual Básico</example>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// Fijo o configurable.
+    /// <c>Fixed</c> or <c>Configurable</c>.
     /// </summary>
+    /// <example>Fixed</example>
     public PackageKind Kind { get; set; }
 
     /// <summary>
-    /// Lo elegido.
+    /// The values chosen.
     /// </summary>
+    /// <example>{}</example>
     public Dictionary<string, string> Selections { get; set; } = [];
 
     /// <summary>
-    /// Los atributos que aporta.
+    /// The attributes it adds to the license.
     /// </summary>
     public List<PackageAttributeDto> Attributes { get; set; } = [];
 
     /// <summary>
-    /// La base.
+    /// The price before tax.
     /// </summary>
+    /// <example>199000000</example>
     public long SubTotal { get; set; }
 
     /// <summary>
-    /// El impuesto.
+    /// The tax.
     /// </summary>
+    /// <example>37810000</example>
     public long Tax { get; set; }
 
     /// <summary>
-    /// El total.
+    /// The price, tax included.
     /// </summary>
+    /// <example>236810000</example>
     public long Total { get; set; }
 
     /// <summary>
-    /// La moneda.
+    /// The ISO 4217 currency of the amounts.
     /// </summary>
+    /// <example>COP</example>
     public string Currency { get; set; } = string.Empty;
 
     /// <summary>
-    /// El tratamiento del impuesto.
+    /// Whether the package is taxed, excluded or exempt.
     /// </summary>
+    /// <example>Taxed</example>
     public TaxTreatment TaxTreatment { get; set; }
 
     /// <summary>
-    /// La tarifa en puntos básicos.
+    /// The tax rate, in basis points.
     /// </summary>
+    /// <example>1900</example>
     public int TaxBasisPoints { get; set; }
 
     /// <summary>
-    /// La base legal de un excluido o exento.
+    /// The legal basis of an excluded or exempt package; null when it is taxed.
     /// </summary>
     public string? TaxLegalBasis { get; set; }
 
     /// <summary>
-    /// El concepto de la factura.
+    /// The concept the electronic invoice carries.
     /// </summary>
+    /// <example>Sala virtual de reuniones Kappali (SaaS), paquete Virtual Básico</example>
     public string? InvoiceConcept { get; set; }
 
     /// <summary>
-    /// El inicio de su periodo; nulo mientras no se pague.
+    /// The start of its period; null until it is paid.
     /// </summary>
+    /// <example>2026-12-05T15:00:00Z</example>
     public Instant? PeriodStart { get; set; }
 
     /// <summary>
-    /// El fin de su periodo; nulo mientras no se pague.
+    /// The end of its period; null until it is paid.
     /// </summary>
+    /// <example>2027-11-20T14:07:40Z</example>
     public Instant? PeriodEnd { get; set; }
 
     /// <summary>
-    /// La línea que reemplaza.
+    /// The package line it replaces, when it extends one.
     /// </summary>
     public Guid? ReplacesLineId { get; set; }
 
     /// <summary>
-    /// Si cuenta hoy: la licencia pagada y la línea en su periodo, sin otra que la reemplace.
+    /// Whether it counts today: the license is paid, the line is within its period and no other line replaces it.
     /// </summary>
+    /// <example>true</example>
     public bool IsActive { get; set; }
 
     /// <summary>
-    /// Si la línea se sumó a la que reemplaza (pendings/744): sus importes son solo lo añadido; sus atributos, el total.
+    /// Whether the line was added to the one it replaces: its amounts are only what was added; its attributes, the total.
     /// </summary>
+    /// <example>false</example>
     public bool IsAddition { get; set; }
 
     /// <summary>

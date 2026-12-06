@@ -4,32 +4,36 @@ using CodeDesignPlus.Net.ValueObjects.User;
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.DataTransferObjects;
 
 /// <summary>
-/// Represents a buyer in the system.
+/// Who buys a license: the person who pays and becomes the administrator of the residential complex.
 /// </summary>
 public class BuyerDto
 {
     /// <summary>
-    /// Gets the name of the buyer.
+    /// The full name of the buyer.
     /// </summary>
+    /// <example>María Fernanda Gómez Restrepo</example>
     public string Name { get; set; } = null!;
     /// <summary>
-    /// Gets the phone number of the buyer.
+    /// The mobile phone of the buyer, in international format.
     /// </summary>
+    /// <example>+573104567890</example>
     public string Phone { get; set; } = null!;
     /// <summary>
-    /// Gets the email address of the buyer.
+    /// The email of the buyer: the purchase receipt and the access to the platform go there.
     /// </summary>
+    /// <example>administracion@losalmendros.com.co</example>
     public string Email { get; set; } = null!;
     /// <summary>
-    /// Gets the type of document of the buyer.
+    /// The type of identity document of the buyer.
     /// </summary>
     public TypeDocument TypeDocument { get; set; } = null!;
     /// <summary>
-    /// Gets the document number of the buyer.
+    /// The number of the identity document of the buyer.
     /// </summary>
+    /// <example>52814736</example>
     public string Document { get; set; } = null!;
     /// <summary>
-    /// Gets the shipping address of the buyer.
+    /// The address of the buyer.
     /// </summary>
     public Net.ValueObjects.User.Address ShippingAddress { get; set; } = null!;
 }

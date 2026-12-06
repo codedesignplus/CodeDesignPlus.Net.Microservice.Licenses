@@ -94,7 +94,7 @@ public class RenewSubscriptionCommandHandlerTest
         licenses.Setup(x => x.FindAsync<LicenseAggregate>(current.License.Id, It.IsAny<CancellationToken>())).ReturnsAsync(catalog);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(new RenewSubscriptionCommand(Guid.NewGuid(), null), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(new RenewSubscriptionCommand(Guid.NewGuid(), null), CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.LicenseCannotBeRenewed.GetCode(), exception.Code);
@@ -112,7 +112,7 @@ public class RenewSubscriptionCommandHandlerTest
         user.SetupGet(x => x.Tenant).Returns(Guid.NewGuid());
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(new RenewSubscriptionCommand(stored.Id, null), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(new RenewSubscriptionCommand(stored.Id, null), CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.SubscriptionOrderBelongsToAnotherTenant.GetCode(), exception.Code);

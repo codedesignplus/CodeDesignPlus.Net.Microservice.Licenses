@@ -24,9 +24,9 @@ public class ChangeSubscriptionCommandHandler(
     IUserContext user,
     IPackageRepository packages,
     ITenantSnapshots tenants
-) : IRequestHandler<ChangeSubscriptionCommand, PaymentResponse>
+) : ICommandHandler<ChangeSubscriptionCommand, PaymentResponse>
 {
-    public async Task<PaymentResponse> Handle(ChangeSubscriptionCommand request, CancellationToken cancellationToken)
+    public async ValueTask<PaymentResponse> Handle(ChangeSubscriptionCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

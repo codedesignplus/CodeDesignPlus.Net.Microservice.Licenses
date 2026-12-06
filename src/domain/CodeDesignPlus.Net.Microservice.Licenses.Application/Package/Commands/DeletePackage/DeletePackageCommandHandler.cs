@@ -3,10 +3,10 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Package.Commands.
 /// <summary>
 /// Borra un paquete del catálogo (pendings/739).
 /// </summary>
-public class DeletePackageCommandHandler(IPackageRepository repository, IUserContext user, IPubSub pubsub) : IRequestHandler<DeletePackageCommand>
+public class DeletePackageCommandHandler(IPackageRepository repository, IUserContext user, IPubSub pubsub) : ICommandHandler<DeletePackageCommand>
 {
     /// <inheritdoc/>
-    public async Task Handle(DeletePackageCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(DeletePackageCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -20,5 +20,7 @@ public class DeletePackageCommandHandler(IPackageRepository repository, IUserCon
         await repository.UpdateAsync(aggregate, cancellationToken);
 
         await pubsub.PublishAsync(aggregate.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }

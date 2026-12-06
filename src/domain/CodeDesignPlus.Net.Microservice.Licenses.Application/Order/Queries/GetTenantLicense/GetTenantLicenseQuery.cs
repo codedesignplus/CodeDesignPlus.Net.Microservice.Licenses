@@ -7,4 +7,4 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.Get
 /// Lee desde la orden de compra exitosa del tenant.
 /// </summary>
 /// <param name="TenantId">El GUID del tenant</param>
-public record GetTenantLicenseQuery(Guid TenantId) : IRequest<LicenseTenant>;
+public record GetTenantLicenseQuery(Guid TenantId) : IQuery<LicenseTenant>;

@@ -2,18 +2,12 @@ using System;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
-using NodaTime.Serialization.SystemTextJson;
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.Rest.Test.Controllers;
 
 
 public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<Program>>
 {
-    private readonly System.Text.Json.JsonSerializerOptions options = new System.Text.Json.JsonSerializerOptions()
-    {
-        PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
-    }.ConfigureForNodaTime(DateTimeZoneProviders.Tzdb);
-
     // 100 USD en unidad mayor -> 10000 centavos. Afirmarlo verifica que el backend convirtio.
     private const long ExpectedBasePriceMinor = 10000;
 
@@ -60,7 +54,7 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
 
         var json = await response.Content.ReadAsStringAsync();
 
-        var pagination = System.Text.Json.JsonSerializer.Deserialize<Pagination<LicenseDto>>(json, this.options);
+        var pagination = JsonSerializer.Deserialize<Pagination<LicenseDto>>(json);
         var licenses = pagination?.Data;
 
         Assert.NotNull(licenses);
@@ -89,7 +83,7 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
 
         var json = await response.Content.ReadAsStringAsync();
 
-        var license = System.Text.Json.JsonSerializer.Deserialize<LicenseDto>(json, this.options);
+        var license = JsonSerializer.Deserialize<LicenseDto>(json);
 
         Assert.NotNull(license);
         Assert.Equal(licenseCreated.Id, license.Id);
@@ -125,7 +119,7 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
             Modules = [module]
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -162,7 +156,7 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
             Description = "Module Test New Description",
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(moduleNew, this.options);
+        var json = JsonSerializer.Serialize(moduleNew);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -206,7 +200,7 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
             Modules = [module]
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -252,7 +246,7 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
             Description = "Module Test New Description",
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(moduleNew, this.options);
+        var json = JsonSerializer.Serialize(moduleNew);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -301,7 +295,7 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
             Modules = [module]
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -316,7 +310,7 @@ public class LicenseControllerTest : ServerBase<Program>, IClassFixture<Server<P
 
         var json = await response.Content.ReadAsStringAsync();
 
-        return System.Text.Json.JsonSerializer.Deserialize<LicenseDto>(json, this.options)!;
+        return JsonSerializer.Deserialize<LicenseDto>(json)!;
     }
 
     private async Task<HttpResponseMessage> RequestAsync(string uri, HttpContent? content, HttpMethod method)

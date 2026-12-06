@@ -14,7 +14,7 @@ using CodeDesignPlus.Net.Microservice.Licenses.Domain.Repositories;
 using CodeDesignPlus.Net.Core.Abstractions;
 using CodeDesignPlus.Net.PubSub.Abstractions;
 using Hangfire;
-using MediatR;
+using Mediator;
 using Xunit;
 using DomainPaymentStatus = CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums.PaymentStatus;
 

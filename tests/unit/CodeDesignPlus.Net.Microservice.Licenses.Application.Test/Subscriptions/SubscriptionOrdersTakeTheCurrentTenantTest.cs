@@ -76,9 +76,9 @@ public class SubscriptionOrdersTakeTheCurrentTenantTest
 
     private Task<PaymentResponse> SendAsync(string kind, Guid? id = null) => kind switch
     {
-        Renewal => new RenewSubscriptionCommandHandler(orders.Object, licenses.Object, creditBalances.Object, checkout.Object, user.Object, packages.Object, Tenants()).Handle(new RenewSubscriptionCommand(id ?? Guid.NewGuid(), null), CancellationToken.None),
-        Change => new ChangeSubscriptionCommandHandler(orders.Object, licenses.Object, creditBalances.Object, checkout.Object, user.Object, packages.Object, Tenants()).Handle(new ChangeSubscriptionCommand(id ?? Guid.NewGuid(), Upgrade, null), CancellationToken.None),
-        _ => new PurchasePackageCommandHandler(orders.Object, packages.Object, creditBalances.Object, checkout.Object, user.Object, Tenants()).Handle(new PurchasePackageCommand(id ?? Guid.NewGuid(), PackageFixtures.BasicId, null, "2026-11-02"), CancellationToken.None)
+        Renewal => new RenewSubscriptionCommandHandler(orders.Object, licenses.Object, creditBalances.Object, checkout.Object, user.Object, packages.Object, Tenants()).Handle(new RenewSubscriptionCommand(id ?? Guid.NewGuid(), null), CancellationToken.None).AsTask(),
+        Change => new ChangeSubscriptionCommandHandler(orders.Object, licenses.Object, creditBalances.Object, checkout.Object, user.Object, packages.Object, Tenants()).Handle(new ChangeSubscriptionCommand(id ?? Guid.NewGuid(), Upgrade, null), CancellationToken.None).AsTask(),
+        _ => new PurchasePackageCommandHandler(orders.Object, packages.Object, creditBalances.Object, checkout.Object, user.Object, Tenants()).Handle(new PurchasePackageCommand(id ?? Guid.NewGuid(), PackageFixtures.BasicId, null, "2026-11-02"), CancellationToken.None).AsTask()
     };
 
     private OrderAggregate Awaiting(string kind, TenantSnapshot tenant)

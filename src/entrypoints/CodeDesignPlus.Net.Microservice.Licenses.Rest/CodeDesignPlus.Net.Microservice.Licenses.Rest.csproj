@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <InvariantGlobalization>true</InvariantGlobalization>
@@ -10,27 +10,27 @@
     <DockerfileContext>..\..</DockerfileContext>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CodeDesignPlus.Net.RabbitMQ" Version="1.0.0-beta.14161" />
-    <PackageReference Include="CodeDesignPlus.Net.ServiceBus" Version="1.0.0-beta.14161" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="9.0.7" />
-    <PackageReference Include="NodaTime.Serialization.SystemTextJson" Version="1.3.0" />
-    <PackageReference Include="CodeDesignPlus.Net.Microservice.Commons" Version="1.0.0-beta.14161" />
-    <PackageReference Include="CodeDesignPlus.Net.Vault" Version="1.0.0-beta.14161" />
-    <PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="9.0.3" />
-    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="9.0.3" />
-    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="9.0.3" />
-    <PackageReference Include="CodeDesignPlus.Net.Logger" Version="1.0.0-beta.14161" />
-    <PackageReference Include="CodeDesignPlus.Net.Redis" Version="1.0.0-beta.14161" />
-    <PackageReference Include="CodeDesignPlus.Net.Security" Version="1.0.0-beta.14161" />
-    <PackageReference Include="CodeDesignPlus.Net.Observability" Version="1.0.0-beta.14161" />
-    <PackageReference Include="CodeDesignPlus.Net.Redis.Cache" Version="1.0.0-beta.14161" />
+    <PackageReference Include="CodeDesignPlus.Net.RabbitMQ" Version="10.0.0-beta.86" />
+    <PackageReference Include="CodeDesignPlus.Net.ServiceBus" Version="10.0.0-beta.86" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.15" />
+    <PackageReference Include="Mediator.SourceGenerator" Version="3.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="CodeDesignPlus.Net.Microservice.Commons" Version="10.0.0-beta.86" />
+    <PackageReference Include="CodeDesignPlus.Net.Vault" Version="10.0.0-beta.86" />
+    <PackageReference Include="CodeDesignPlus.Net.Logger" Version="10.0.0-beta.86" />
+    <PackageReference Include="CodeDesignPlus.Net.Redis" Version="10.0.0-beta.86" />
+    <PackageReference Include="CodeDesignPlus.Net.Security" Version="10.0.0-beta.86" />
+    <PackageReference Include="CodeDesignPlus.Net.Observability" Version="10.0.0-beta.86" />
+    <PackageReference Include="CodeDesignPlus.Net.Redis.Cache" Version="10.0.0-beta.86" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CodeDesignPlus.Net.Microservice.Licenses.Rest.Test" />
   </ItemGroup>
   <ItemGroup>
     <SonarQubeSetting Include="sonar.coverage.exclusions">
-      <Value>**/SwaggerExtensions.cs, **/Program.cs</Value>
+      <Value>**/Program.cs</Value>
     </SonarQubeSetting>
   </ItemGroup>
   <ItemGroup>

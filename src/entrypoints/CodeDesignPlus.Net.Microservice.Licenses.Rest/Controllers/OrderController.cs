@@ -7,8 +7,12 @@ using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
 namespace CodeDesignPlus.Net.Microservice.Licenses.Rest.Controllers;
 
 /// <summary>
-/// Controller for managing Orders.
+/// Orders: each purchase, renewal or change of a license and each purchase of an add-on package, with its payment, its
+/// receipt and the setup of the residential complex. This is also where a new residential complex buys its license.
 /// </summary>
+/// <remarks>
+/// Every route needs a token.
+/// </remarks>
 /// <param name="mediator">Mediator instance for sending commands and queries.</param>
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 /// <param name="userContext">User context for accessing the authenticated user's tenant.</param>
@@ -17,15 +21,15 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Rest.Controllers;
 public class OrderController(IMediator mediator, IMapper mapper, IUserContext userContext) : ControllerBase
 {
     /// <summary>
-    /// Get a paginated list of all Orders across all tenants (admin view).
+    /// Lists every order
     /// </summary>
-    /// <param name="criteria">The criteria for filtering and paginating the Orders.</param>
-    /// <param name="cancellationToken">Cancellation token to cancel the request.</param>
-    /// <response code="200">Returns a paginated list of Orders.</response>
-    /// <response code="400">If the request is invalid.</response>
-    /// <response code="401">If the user is not authenticated.</response>
-    /// <response code="403">If the user does not have permission to access the Orders.</response>
-    /// <response code="500">If an internal server error occurs.</response>
+    /// <remarks>
+    /// The platform view: the orders of every residential complex. Filter, sort and page with the query parameters.
+    /// For example, the latest first: <c>orderBy=createdAt&amp;orderType=Descending</c>.
+    /// </remarks>
+    /// <param name="criteria">Filters, order and paging.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A page of orders.</returns>
     [HttpGet("all")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Pagination<OrderDto>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
@@ -40,19 +44,14 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     }
 
     /// <summary>
-    /// Get details of any Order by its ID, whatever its tenant (admin view, like <c>GET Order/all</c>).
+    /// Gets any order
     /// </summary>
     /// <remarks>
-    /// Es la vista de plataforma del detalle de una orden (pendings/735): <c>GET Order/{id}</c> solo devuelve las de la
-    /// copropiedad de la sesión o las que creó el usuario. Quién puede usar esta lo decide el RBAC, no el micro.
+    /// The platform view: the order whatever its residential complex.
     /// </remarks>
-    /// <param name="id">The unique identifier of the Order.</param>
-    /// <param name="cancellationToken">Cancellation token to cancel the request.</param>
-    /// <response code="200">Returns the details of the Order.</response>
-    /// <response code="400">If the request is invalid or the Order does not exist.</response>
-    /// <response code="401">If the user is not authenticated.</response>
-    /// <response code="403">If the user does not have permission to access the Order.</response>
-    /// <response code="500">If an internal server error occurs.</response>
+    /// <param name="id">The identifier of the order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The order.</returns>
     [HttpGet("all/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(OrderDto))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
@@ -67,21 +66,14 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     }
 
     /// <summary>
-    /// Get a freshly signed URL for the purchase receipt of any Order, whatever its tenant (admin view, like <c>GET Order/all/{id}</c>).
+    /// Gets the receipt link of any order
     /// </summary>
     /// <remarks>
-    /// Es el recibo del detalle de la orden del Super Admin (pendings/674): <c>GET Order/{id}/receipt-url</c> solo firma el de
-    /// las órdenes de la copropiedad de la sesión o las que creó el usuario. Quién puede usar esta lo decide el RBAC. La firma
-    /// va con la copropiedad de la orden, no con la de quien llama.
+    /// The platform view of <c>GET /api/Order/{id}/receipt-url</c>: works for the order of any residential complex.
     /// </remarks>
-    /// <param name="id">The unique identifier of the Order.</param>
-    /// <param name="cancellationToken">Cancellation token to cancel the request.</param>
-    /// <response code="200">Returns the signed URL of the receipt.</response>
-    /// <response code="204">If the Order has no receipt yet.</response>
-    /// <response code="400">If the Order does not exist.</response>
-    /// <response code="401">If the user is not authenticated.</response>
-    /// <response code="403">If the user does not have permission to read every Order.</response>
-    /// <response code="500">If an internal server error occurs.</response>
+    /// <param name="id">The identifier of the order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A signed link to download the receipt. Without a receipt yet, the answer is 204.</returns>
     [HttpGet("all/{id}/receipt-url")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(string))]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -97,15 +89,15 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     }
 
     /// <summary>
-    /// Get a paginated list of Orders for the authenticated user.
+    /// Lists my orders
     /// </summary>
-    /// <param name="criteria">The criteria for filtering and paginating the Orders.</param>
-    /// <param name="cancellationToken">Cancellation token to cancel the request.</param>
-    /// <response code="200">Returns a paginated list of Orders.</response>
-    /// <response code="400">If the request is invalid.</response>
-    /// <response code="401">If the user is not authenticated.</response>
-    /// <response code="403">If the user does not have permission to access the Orders.</response>
-    /// <response code="500">If an internal server error occurs.</response>
+    /// <remarks>
+    /// The orders of the residential complex of the session and the ones the user made. Filter, sort and page with the
+    /// query parameters.
+    /// </remarks>
+    /// <param name="criteria">Filters, order and paging.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A page of orders.</returns>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Pagination<OrderDto>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
@@ -122,15 +114,15 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     }
 
     /// <summary>
-    /// Get details of one specific Order by its ID.
+    /// Gets an order
     /// </summary>
-    /// <param name="id">The unique identifier of the Order.</param>
-    /// <param name="cancellationToken">Cancellation token to cancel the request.</param>
-    /// <response code="200">Returns the details of the Order.</response>
-    /// <response code="400">If the request is invalid.</response>
-    /// <response code="401">If the user is not authenticated.</response>
-    /// <response code="403">If the user does not have permission to access the Order.</response>
-    /// <response code="500">If an internal server error occurs.</response>
+    /// <remarks>
+    /// An order of the residential complex of the session or made by the user. Read it after starting a payment to follow
+    /// its outcome: <c>paymentStatus</c> and <c>provisioningStatus</c>.
+    /// </remarks>
+    /// <param name="id">The identifier of the order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The order.</returns>
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(OrderDto))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
@@ -145,19 +137,15 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     }
 
     /// <summary>
-    /// Get a freshly signed URL for the purchase receipt of an Order.
+    /// Gets the receipt link of an order
     /// </summary>
-    /// <param name="id">The unique identifier of the Order.</param>
-    /// <param name="cancellationToken">Cancellation token to cancel the request.</param>
     /// <remarks>
-    /// Es un endpoint aparte y no un campo del DTO a proposito: la firma de ms-filestorage caduca, asi que
-    /// una URL persistida o cacheada seria un enlace roto con fecha. Devuelve 204 cuando la orden todavia no
-    /// tiene recibo, que es un estado legitimo mientras el pago no se confirma.
+    /// The link is signed and expires, so ask for a new one each time the receipt is shown instead of storing it. An order
+    /// has no receipt until its payment is approved; meanwhile the answer is 204.
     /// </remarks>
-    /// <response code="200">Returns the signed URL of the receipt.</response>
-    /// <response code="204">If the Order has no receipt yet.</response>
-    /// <response code="401">If the user is not authenticated.</response>
-    /// <response code="500">If an internal server error occurs.</response>
+    /// <param name="id">The identifier of the order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A signed link to download the receipt. Without a receipt yet, the answer is 204.</returns>
     [HttpGet("{id}/receipt-url")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(string))]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -171,18 +159,15 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     }
 
     /// <summary>
-    /// Get the subscription of the authenticated tenant: the license of the current order, until when it is paid, its
-    /// status and the credit balance (pendings/735).
+    /// Gets the subscription of the residential complex
     /// </summary>
-    /// <param name="licenseId">
-    /// Ignored: the subscription is the tenant's, whatever its license. It is still accepted because the screen sends it.
-    /// </param>
-    /// <param name="cancellationToken">Cancellation token to cancel the request.</param>
-    /// <response code="200">Returns the active subscription details.</response>
-    /// <response code="400">If the request is invalid.</response>
-    /// <response code="401">If the user is not authenticated.</response>
-    /// <response code="404">If no active subscription is found.</response>
-    /// <response code="500">If an internal server error occurs.</response>
+    /// <remarks>
+    /// The license of the residential complex of the session, until when it is paid, where it stands in its validity, its
+    /// add-on packages, the limits in force and its credit balance.
+    /// </remarks>
+    /// <param name="licenseId">Ignored: the subscription is the residential complex's, whatever its license. Accepted for compatibility.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The subscription.</returns>
     [HttpGet("subscription")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SubscriptionDto))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
@@ -197,12 +182,18 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     }
 
     /// <summary>
-    /// Pay for a License by its ID.
+    /// Buys a license
     /// </summary>
-    /// <param name="id">The unique identifier of the License.</param>
-    /// <param name="data">Data for paying the License.</param>
+    /// <remarks>
+    /// Buys a license for a new residential complex and starts its payment. Send the buyer to <c>redirectUrl</c> when
+    /// <c>nextAction</c> is <c>Redirect</c>, and follow the outcome with <c>GET /api/Order/{id}</c>. Once the payment is
+    /// approved, the residential complex and its administrator are created and the receipt is emailed.
+    /// The client generates the order identifier once per attempt, so the request can be sent again safely.
+    /// </remarks>
+    /// <param name="id">The identifier of the order.</param>
+    /// <param name="data">The buyer, the license, the residential complex and the add-on packages.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The payment was started.</returns>
     [HttpPost("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PaymentResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]

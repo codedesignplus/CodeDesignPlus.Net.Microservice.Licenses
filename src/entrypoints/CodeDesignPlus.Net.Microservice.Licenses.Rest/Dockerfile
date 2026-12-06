@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["nuget.config", "nuget.config"]
@@ -19,7 +19,7 @@ RUN dotnet publish "./entrypoints/CodeDesignPlus.Net.Microservice.Licenses.Rest/
     /p:UseAppHost=false \
     /p:PublishReadyToRun=true
 
-FROM mcr.microsoft.com/dotnet/aspnet:9.0-alpine AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS final
 WORKDIR /app
 EXPOSE 5000
 ENV DOTNET_RUNNING_IN_CONTAINER=true \

@@ -7,15 +7,15 @@ using CodeDesignPlus.Net.ValueObjects.Financial;
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.License.Commands.CreateLicense;
 
-public class CreateLicenseCommandHandler(ILicenseRepository repository, IOrderRepository orders, IUserContext user, IPubSub pubsub, IMapper mapper, ICurrencyGrpc currencyGrpc) : IRequestHandler<CreateLicenseCommand>
+public class CreateLicenseCommandHandler(ILicenseRepository repository, IOrderRepository orders, IUserContext user, IPubSub pubsub, IMapper mapper, ICurrencyGrpc currencyGrpc) : ICommandHandler<CreateLicenseCommand>
 {
-    public async Task Handle(CreateLicenseCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(CreateLicenseCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
         // Ya guardado por un envío anterior del mismo formulario: el reintento termina bien sin repetir nada (pendings/589).
         if (await repository.ExistsAsync<LicenseAggregate>(request.Id, cancellationToken))
-            return;
+            return Unit.Value;
 
         if (request.IsPopular)
         {
@@ -34,9 +34,11 @@ public class CreateLicenseCommandHandler(ILicenseRepository repository, IOrderRe
 
         // Dos envíos que llegan a la vez pasan los dos la comprobación de arriba; el segundo choca contra el id y no publica.
         if (!await repository.CreateIfAbsentAsync(license, cancellationToken))
-            return;
+            return Unit.Value;
 
         await pubsub.PublishAsync(license.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 
     private async Task<List<Price>> GetPricesAsync(List<PriceInput> data, CancellationToken cancellationToken)

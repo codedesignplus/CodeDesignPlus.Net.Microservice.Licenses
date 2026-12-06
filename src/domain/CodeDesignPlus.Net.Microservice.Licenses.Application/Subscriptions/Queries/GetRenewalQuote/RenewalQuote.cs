@@ -11,15 +11,15 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Subscriptions;
 /// </summary>
 /// <param name="TenantId">La copropiedad del token.</param>
 /// <param name="Packages">Los paquetes que se renuevan; nulo, los vigentes como están.</param>
-public record GetRenewalQuoteQuery(Guid TenantId, List<PackageSelectionInput>? Packages) : IRequest<RenewalQuoteDto>;
+public record GetRenewalQuoteQuery(Guid TenantId, List<PackageSelectionInput>? Packages) : IQuery<RenewalQuoteDto>;
 
 /// <summary>
 /// Cotiza la renovación.
 /// </summary>
-public class GetRenewalQuoteQueryHandler(IOrderRepository orders, ILicenseRepository licenses, IPackageRepository packages, ICreditBalanceRepository creditBalances) : IRequestHandler<GetRenewalQuoteQuery, RenewalQuoteDto>
+public class GetRenewalQuoteQueryHandler(IOrderRepository orders, ILicenseRepository licenses, IPackageRepository packages, ICreditBalanceRepository creditBalances) : IQueryHandler<GetRenewalQuoteQuery, RenewalQuoteDto>
 {
     /// <inheritdoc/>
-    public async Task<RenewalQuoteDto> Handle(GetRenewalQuoteQuery request, CancellationToken cancellationToken)
+    public async ValueTask<RenewalQuoteDto> Handle(GetRenewalQuoteQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
         ApplicationGuard.GuidIsEmpty(request.TenantId, Errors.TenantIdIsRequired);

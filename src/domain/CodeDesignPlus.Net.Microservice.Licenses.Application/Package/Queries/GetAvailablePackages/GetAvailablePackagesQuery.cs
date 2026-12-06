@@ -6,15 +6,15 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Package.Queries.G
 /// Los paquetes que puede comprar o ampliar la copropiedad: los públicos más los privados que se le ofrecen (pendings/739).
 /// </summary>
 /// <param name="TenantId">La copropiedad del token.</param>
-public record GetAvailablePackagesQuery(Guid TenantId) : IRequest<List<PackageDto>>;
+public record GetAvailablePackagesQuery(Guid TenantId) : IQuery<List<PackageDto>>;
 
 /// <summary>
 /// Lista los paquetes que se le ofrecen a la copropiedad.
 /// </summary>
-public class GetAvailablePackagesQueryHandler(IPackageRepository repository) : IRequestHandler<GetAvailablePackagesQuery, List<PackageDto>>
+public class GetAvailablePackagesQueryHandler(IPackageRepository repository) : IQueryHandler<GetAvailablePackagesQuery, List<PackageDto>>
 {
     /// <inheritdoc/>
-    public async Task<List<PackageDto>> Handle(GetAvailablePackagesQuery request, CancellationToken cancellationToken)
+    public async ValueTask<List<PackageDto>> Handle(GetAvailablePackagesQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
         ApplicationGuard.GuidIsEmpty(request.TenantId, Errors.TenantIdIsRequired);

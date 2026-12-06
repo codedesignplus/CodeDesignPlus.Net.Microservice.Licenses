@@ -18,12 +18,12 @@ public class UpdateStateOrderCommandHandler(
     ISubscriptionSettlement settlement,
     IPurchaseEmails purchaseEmails,
     ILogger<UpdateStateOrderCommandHandler> logger
-) : IRequestHandler<UpdateStateOrderCommand>
+) : ICommandHandler<UpdateStateOrderCommand>
 {
     /// <summary>El target de ms-filestorage de los recibos de compra.</summary>
     public const string ReceiptTarget = "licenses-pdf";
 
-    public async Task Handle(UpdateStateOrderCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateStateOrderCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -39,7 +39,7 @@ public class UpdateStateOrderCommandHandler(
         {
             await SettleAsync(order, cancellationToken);
 
-            return;
+            return Unit.Value;
         }
 
         order.SetPaymentStatus(request.PaymentStatus, order.Buyer.BuyerId, await PeriodStartAsync(order, request.PaymentStatus, cancellationToken), request.FailureReason, request.ProviderMessage, await LicensePeriodEndAsync(order, request.PaymentStatus, cancellationToken), request.PaymentMethodType, request.CardType, await AdditionPeriodEndAsync(order, request.PaymentStatus, cancellationToken));
@@ -48,7 +48,7 @@ public class UpdateStateOrderCommandHandler(
         // solo ese publica el aprovisionamiento. Nunca UpdateAsync: el documento entero pisaria los pasos que
         // ms-tenants y ms-users marcan en cuanto sale el evento (pendings/080).
         if (!await orderRepository.ApplyPaymentStatusAsync(order, previousStatus, cancellationToken))
-            return;
+            return Unit.Value;
 
         await pubsub.PublishAsync(order.GetAndClearEvents(), cancellationToken);
 
@@ -57,7 +57,7 @@ public class UpdateStateOrderCommandHandler(
         if (request.PaymentStatus == PaymentStatus.Succeeded && order.SupersededBy is not null)
         {
             // Lo pagado quedó como saldo a favor: ni recibo de licencia ni correo de renovación.
-            return;
+            return Unit.Value;
         }
 
         if (request.PaymentStatus == PaymentStatus.Succeeded && order.LicenseApplicationFailed)
@@ -68,7 +68,7 @@ public class UpdateStateOrderCommandHandler(
 
             await NotifyLicenseApplicationFailedAsync(order, cancellationToken);
 
-            return;
+            return Unit.Value;
         }
 
         if (request.PaymentStatus == PaymentStatus.Succeeded)
@@ -159,6 +159,8 @@ public class UpdateStateOrderCommandHandler(
                 logger.LogWarning(ex, "Failed to generate/send receipt email for Order {OrderId}. Non-critical.", order.Id);
             }
         }
+
+        return Unit.Value;
     }
 
     /// <summary>

@@ -3,7 +3,7 @@ using CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Commands.Update
 using CodeDesignPlus.Net.Microservice.Licenses.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Repositories;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.AsyncWorker.Consumers;
 

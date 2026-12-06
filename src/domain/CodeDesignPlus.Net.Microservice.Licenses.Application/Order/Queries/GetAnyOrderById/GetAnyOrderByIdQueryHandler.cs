@@ -9,9 +9,9 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.Get
 /// No filtra por copropiedad a propósito: quién puede leer todas las órdenes lo decide el RBAC sobre su propio endpoint,
 /// como en <c>GET Order/all</c>. El micro no comprueba cargos.
 /// </remarks>
-public class GetAnyOrderByIdQueryHandler(IOrderRepository repository, IMapper mapper) : IRequestHandler<GetAnyOrderByIdQuery, OrderDto>
+public class GetAnyOrderByIdQueryHandler(IOrderRepository repository, IMapper mapper) : IQueryHandler<GetAnyOrderByIdQuery, OrderDto>
 {
-    public async Task<OrderDto> Handle(GetAnyOrderByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<OrderDto> Handle(GetAnyOrderByIdQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

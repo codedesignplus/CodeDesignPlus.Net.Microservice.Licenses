@@ -24,16 +24,16 @@ public class FailProvisioningStepCommandHandler(
     IOrderRepository orderRepository,
     IPubSub pubsub,
     ILiveChannelGrpc liveChannel
-) : IRequestHandler<FailProvisioningStepCommand>
+) : ICommandHandler<FailProvisioningStepCommand>
 {
-    public async Task Handle(FailProvisioningStepCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(FailProvisioningStepCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
         var order = await orderRepository.FindAsync<OrderAggregate>(request.OrderId, cancellationToken);
 
         if (order is null)
-            return;
+            return Unit.Value;
 
         order.FailProvisioningStep(request.StepName, request.Error, order.Buyer.BuyerId);
 
@@ -43,7 +43,7 @@ public class FailProvisioningStepCommandHandler(
         var failedStep = order.ProvisioningHistory[^1];
 
         if (!await orderRepository.FailProvisioningAsync(order.Id, failedStep, order.Buyer.BuyerId, cancellationToken))
-            return;
+            return Unit.Value;
 
         await pubsub.PublishAsync(order.GetAndClearEvents(), cancellationToken);
 
@@ -61,5 +61,7 @@ public class FailProvisioningStepCommandHandler(
             },
             order.TenantDetail.Id,
             cancellationToken: cancellationToken);
+
+        return Unit.Value;
     }
 }

@@ -3,5 +3,5 @@ using CodeDesignPlus.Net.Microservice.Licenses.Application.Order.DataTransferObj
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.GetMyOrders;
 
-public record GetMyOrdersQuery(C.Criteria Criteria) : IRequest<Pagination<OrderDto>>;
+public record GetMyOrdersQuery(C.Criteria Criteria) : IQuery<Pagination<OrderDto>>;
 

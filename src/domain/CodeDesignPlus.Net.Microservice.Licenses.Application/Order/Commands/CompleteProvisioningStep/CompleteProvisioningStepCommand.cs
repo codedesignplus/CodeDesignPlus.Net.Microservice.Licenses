@@ -1,6 +1,6 @@
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Commands.CompleteProvisioningStep;
 
-public record CompleteProvisioningStepCommand(Guid OrderId, string StepName) : IRequest;
+public record CompleteProvisioningStepCommand(Guid OrderId, string StepName) : ICommand;
 
 public class Validator : AbstractValidator<CompleteProvisioningStepCommand>
 {

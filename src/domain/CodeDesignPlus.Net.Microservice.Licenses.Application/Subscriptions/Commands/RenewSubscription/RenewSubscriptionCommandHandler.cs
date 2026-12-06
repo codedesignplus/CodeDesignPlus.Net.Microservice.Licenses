@@ -23,9 +23,9 @@ public class RenewSubscriptionCommandHandler(
     IUserContext user,
     IPackageRepository packages,
     ITenantSnapshots tenants
-) : IRequestHandler<RenewSubscriptionCommand, PaymentResponse>
+) : ICommandHandler<RenewSubscriptionCommand, PaymentResponse>
 {
-    public async Task<PaymentResponse> Handle(RenewSubscriptionCommand request, CancellationToken cancellationToken)
+    public async ValueTask<PaymentResponse> Handle(RenewSubscriptionCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

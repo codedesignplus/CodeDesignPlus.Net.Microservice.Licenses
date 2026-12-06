@@ -55,12 +55,6 @@ public static class ElectronicInvoiceText
         $"La factura de la orden {correctedOrderId} está rechazada: corrígela antes de emitir la nota crédito.";
 
     /// <summary>
-    /// The text of a credit note that was not sent.
-    /// </summary>
-    /// <param name="tenantName">The copropiedad.</param>
-    /// <param name="reason">Why it was not sent.</param>
-    /// <returns>The text.</returns>
-    /// <summary>
     /// The title of the notice of an invoice that was not sent because the buyer's document is not valid (pendings/744).
     /// </summary>
     public const string InvoiceReviewTitle = "Factura electrónica pendiente de revisión";

@@ -16,7 +16,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Commands.Re
 /// <param name="Xml">The signed XML in ms-filestorage.</param>
 /// <param name="Pdf">The graphic representation in ms-filestorage.</param>
 /// <param name="AttachedDocument">The attached document in ms-filestorage, when it came with the validation.</param>
-public record RecordElectronicDocumentValidatedCommand(Guid DocumentId, string Reference, string Prefix, long Consecutive, string Cufe, LocalDate? IssueDate, Instant ValidatedAt, FileAttachment? Xml, FileAttachment? Pdf, FileAttachment? AttachedDocument = null) : IRequest;
+public record RecordElectronicDocumentValidatedCommand(Guid DocumentId, string Reference, string Prefix, long Consecutive, string Cufe, LocalDate? IssueDate, Instant ValidatedAt, FileAttachment? Xml, FileAttachment? Pdf, FileAttachment? AttachedDocument = null) : ICommand;
 
 /// <summary>
 /// The provider or the tax authority rejected an electronic document; if it is of an order, the order keeps why and the
@@ -30,7 +30,7 @@ public record RecordElectronicDocumentValidatedCommand(Guid DocumentId, string R
 /// <param name="Reasons">Why, as it came.</param>
 /// <param name="RejectedAt">When it was rejected.</param>
 /// <param name="EventId">The id of the event, so a redelivery does not notify twice.</param>
-public record RecordElectronicDocumentRejectedCommand(Guid DocumentId, string Reference, string? Prefix, long? Consecutive, bool ByTaxAuthority, List<string> Reasons, Instant RejectedAt, Guid EventId) : IRequest;
+public record RecordElectronicDocumentRejectedCommand(Guid DocumentId, string Reference, string? Prefix, long? Consecutive, bool ByTaxAuthority, List<string> Reasons, Instant RejectedAt, Guid EventId) : ICommand;
 
 /// <summary>
 /// ms-electronicinvoicing kept, after validating it, the files of a document of an order (pendings/661, step 4).
@@ -41,4 +41,4 @@ public record RecordElectronicDocumentRejectedCommand(Guid DocumentId, string Re
 /// <param name="AttachedDocument">The attached document, when it could be kept.</param>
 /// <param name="Pdf">The graphic representation, when it could be kept.</param>
 /// <param name="KeptAt">When they were kept.</param>
-public record RecordElectronicDocumentFilesCommand(Guid DocumentId, string Reference, FileAttachment Xml, FileAttachment? AttachedDocument, FileAttachment? Pdf, Instant KeptAt) : IRequest;
+public record RecordElectronicDocumentFilesCommand(Guid DocumentId, string Reference, FileAttachment Xml, FileAttachment? AttachedDocument, FileAttachment? Pdf, Instant KeptAt) : ICommand;

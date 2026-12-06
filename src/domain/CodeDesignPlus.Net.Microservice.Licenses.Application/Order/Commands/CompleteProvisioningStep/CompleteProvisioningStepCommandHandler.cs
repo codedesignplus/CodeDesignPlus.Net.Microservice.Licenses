@@ -8,11 +8,11 @@ public class CompleteProvisioningStepCommandHandler(
     IOrderRepository orderRepository,
     IPubSub pubsub,
     ILiveChannelGrpc liveChannel
-) : IRequestHandler<CompleteProvisioningStepCommand>
+) : ICommandHandler<CompleteProvisioningStepCommand>
 {
     private static readonly IReadOnlyList<string> RequiredSteps = Domain.ValueObjects.ProvisioningStep.RequiredForPurchase;
 
-    public async Task Handle(CompleteProvisioningStepCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(CompleteProvisioningStepCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -21,7 +21,7 @@ public class CompleteProvisioningStepCommandHandler(
         var order = await orderRepository.CompleteProvisioningStepAtomicAsync(request.OrderId, request.StepName, cancellationToken);
 
         if (order is null)
-            return;
+            return Unit.Value;
 
         // Check if all required steps are now completed
         var completedSteps = order.ProvisioningHistory
@@ -30,16 +30,16 @@ public class CompleteProvisioningStepCommandHandler(
             .ToHashSet();
 
         if (!RequiredSteps.All(completedSteps.Contains))
-            return;
+            return Unit.Value;
 
         if (order.ProvisioningStatus == ProvisioningStatus.Completed)
-            return;
+            return Unit.Value;
 
         // All steps completed. Only the status changes: a full UpdateAsync with this copy could erase a receipt
         // attached in between (pendings/080). The conditional write also makes the last two steps race safe:
         // whichever arrives second completes the order, once.
         if (!await orderRepository.MarkProvisioningCompletedAsync(order.Id, cancellationToken))
-            return;
+            return Unit.Value;
 
         order.SetProvisioningCompleted();
 
@@ -58,5 +58,7 @@ public class CompleteProvisioningStepCommandHandler(
             },
             order.TenantDetail.Id,
             cancellationToken: cancellationToken);
+
+        return Unit.Value;
     }
 }
