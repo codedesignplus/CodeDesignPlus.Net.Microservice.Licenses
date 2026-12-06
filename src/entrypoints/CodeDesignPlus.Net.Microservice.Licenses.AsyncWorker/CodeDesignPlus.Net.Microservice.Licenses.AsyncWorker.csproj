@@ -11,16 +11,16 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="CodeDesignPlus.Net.Microservice.Commons" Version="10.0.0-beta.178" />
-    <PackageReference Include="CodeDesignPlus.Net.Vault" Version="10.0.0-beta.178" />
-    <PackageReference Include="CodeDesignPlus.Net.Redis" Version="10.0.0-beta.178" />
-    <PackageReference Include="CodeDesignPlus.Net.RabbitMQ" Version="10.0.0-beta.178" />
-    <PackageReference Include="CodeDesignPlus.Net.ServiceBus" Version="10.0.0-beta.178" />
-    <PackageReference Include="CodeDesignPlus.Net.Logger" Version="10.0.0-beta.178" />
-    <PackageReference Include="CodeDesignPlus.Net.Observability" Version="10.0.0-beta.178" />
-    <PackageReference Include="CodeDesignPlus.Net.Security" Version="10.0.0-beta.178" />
-    <PackageReference Include="CodeDesignPlus.Net.Redis.Cache" Version="10.0.0-beta.178" />
-    <PackageReference Include="CodeDesignPlus.Net.Hangfire" Version="10.0.0-beta.178" />
+    <PackageReference Include="CodeDesignPlus.Net.Microservice.Commons" Version="10.0.0-beta.184" />
+    <PackageReference Include="CodeDesignPlus.Net.Vault" Version="10.0.0-beta.184" />
+    <PackageReference Include="CodeDesignPlus.Net.Redis" Version="10.0.0-beta.184" />
+    <PackageReference Include="CodeDesignPlus.Net.RabbitMQ" Version="10.0.0-beta.184" />
+    <PackageReference Include="CodeDesignPlus.Net.ServiceBus" Version="10.0.0-beta.184" />
+    <PackageReference Include="CodeDesignPlus.Net.Logger" Version="10.0.0-beta.184" />
+    <PackageReference Include="CodeDesignPlus.Net.Observability" Version="10.0.0-beta.184" />
+    <PackageReference Include="CodeDesignPlus.Net.Security" Version="10.0.0-beta.184" />
+    <PackageReference Include="CodeDesignPlus.Net.Redis.Cache" Version="10.0.0-beta.184" />
+    <PackageReference Include="CodeDesignPlus.Net.Hangfire" Version="10.0.0-beta.184" />
   </ItemGroup>
   <ItemGroup>
     <SonarQubeSetting Include="sonar.coverage.exclusions">
