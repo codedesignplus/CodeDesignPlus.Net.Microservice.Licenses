@@ -11,6 +11,7 @@ using CodeDesignPlus.Net.Microservice.Licenses.Domain.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Repositories;
 using CodeDesignPlus.Net.PubSub.Abstractions;
 using CodeDesignPlus.Net.Security.Abstractions;
+using CodeDesignPlus.Net.Security.Abstractions.Models;
 using CodeDesignPlus.Net.Security.Abstractions.Options;
 using Xunit;
 
@@ -26,6 +27,8 @@ public class SubscriptionExpirationJobTest
     private readonly Mock<ISubscriptionNoticeRepository> notices = new();
     private readonly Mock<IPubSub> pubsub = new();
     private readonly Mock<ITenantDirectory> tenants = new();
+    private readonly Mock<ITenantCalendar> calendar = new();
+    private readonly Mock<IClock> clock = new();
     private readonly List<SubscriptionExpiringDomainEvent> published = [];
     private readonly HashSet<Guid> stored = [];
 
@@ -44,10 +47,32 @@ public class SubscriptionExpirationJobTest
     }
 
     private SubscriptionExpirationJob Job(int graceDays = 15) => new(
-        orders.Object, notices.Object, pubsub.Object, tenants.Object,
+        orders.Object, notices.Object, pubsub.Object, tenants.Object, calendar.Object, clock.Object,
         Microsoft.Extensions.Options.Options.Create(new SubscriptionOptions { ReminderDays = [30, 15, 7, 1], NoticeCatchUpDays = 3 }),
         Microsoft.Extensions.Options.Options.Create(new SecurityOptions { GraceDays = graceDays }),
         new Mock<ILogger<SubscriptionExpirationJob>>().Object);
+
+    /// <summary>
+    /// Corre el job en un instante en el que la copropiedad de prueba, en Bogotá, ya llegó a su hora local.
+    /// </summary>
+    private Task RunAt(Instant now, int graceDays = 15)
+    {
+        clock.Setup(x => x.GetCurrentInstant()).Returns(now);
+        Due([], new TenantLocalNow(TestOrders.TenantId, now.InZone(Bogota)));
+
+        return Job(graceDays).RunAsync(CancellationToken.None);
+    }
+
+    /// <summary>
+    /// Las copropiedades cuya hora local ya llegó hoy, y las que no tienen zona.
+    /// </summary>
+    private void Due(IReadOnlyList<Guid> withoutZone, params TenantLocalNow[] tenants) =>
+        calendar.Setup(x => x.GetTenantsDueAsync(SubscriptionExpirationJob.Id, SubscriptionExpirationJob.LocalHour, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TenantsDue(tenants, withoutZone));
+
+    private static readonly DateTimeZone Bogota = DateTimeZoneProviders.Tzdb["America/Bogota"];
+
+    private static readonly DateTimeZone Tijuana = DateTimeZoneProviders.Tzdb["America/Tijuana"];
 
     /// <summary>
     /// A las 6 a. m. de Bogotá del día del aviso.
@@ -68,7 +93,7 @@ public class SubscriptionExpirationJobTest
         orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([order]);
 
         // Act
-        await Job().RunAsync(MorningOf(order.PeriodEnd!.Value, daysBefore), CancellationToken.None);
+        await RunAt(MorningOf(order.PeriodEnd!.Value, daysBefore));
 
         // Assert
         var @event = Assert.Single(published);
@@ -87,8 +112,8 @@ public class SubscriptionExpirationJobTest
         var now = MorningOf(order.PeriodEnd!.Value, 7);
 
         // Act
-        await Job().RunAsync(now, CancellationToken.None);
-        await Job().RunAsync(now.Plus(Duration.FromHours(3)), CancellationToken.None);
+        await RunAt(now);
+        await RunAt(now.Plus(Duration.FromHours(3)));
 
         // Assert
         Assert.Single(published);
@@ -106,7 +131,7 @@ public class SubscriptionExpirationJobTest
         orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([order, renewal]);
 
         // Act
-        await Job().RunAsync(MorningOf(order.PeriodEnd!.Value, 7), CancellationToken.None);
+        await RunAt(MorningOf(order.PeriodEnd!.Value, 7));
 
         // Assert
         Assert.Empty(published);
@@ -127,7 +152,7 @@ public class SubscriptionExpirationJobTest
         orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         // Act
-        await Job().RunAsync(MorningOf(order.PeriodEnd!.Value, 6), CancellationToken.None);
+        await RunAt(MorningOf(order.PeriodEnd!.Value, 6));
 
         // Assert
         Assert.Equal(pending.Id, Assert.Single(published).EventId);
@@ -147,7 +172,7 @@ public class SubscriptionExpirationJobTest
             .ThrowsAsync(new InvalidOperationException("Mongo is down"));
 
         // Act
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => Job().RunAsync(MorningOf(order.PeriodEnd!.Value, 7), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => RunAt(MorningOf(order.PeriodEnd!.Value, 7)));
 
         // Assert
         Assert.Contains("1 tenant", exception.Message);
@@ -155,7 +180,7 @@ public class SubscriptionExpirationJobTest
 
     /// <summary>
     /// Una copropiedad dada de baja conserva sus órdenes durante la baja diferida (pendings/078), pero ya no se le avisa que
-    /// renueve: no está entre las activas del directorio (pendings/735).
+    /// renueve: no está entre las activas del directorio (pendings/735), y el calendario solo devuelve las activas.
     /// </summary>
     [Fact]
     public async Task RunAsync_TenantDeleted_DoesNotWarnIt()
@@ -164,9 +189,11 @@ public class SubscriptionExpirationJobTest
         var order = TestOrders.PaidFrom(Instant.FromUtc(2027, 3, 1, 15, 0));
         orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([order]);
         tenants.Setup(x => x.GetActiveTenantsAsync(It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        clock.Setup(x => x.GetCurrentInstant()).Returns(MorningOf(order.PeriodEnd!.Value, 7));
+        Due([]);
 
         // Act
-        await Job().RunAsync(MorningOf(order.PeriodEnd!.Value, 7), CancellationToken.None);
+        await Job().RunAsync(CancellationToken.None);
 
         // Assert
         Assert.Empty(published);
@@ -187,7 +214,7 @@ public class SubscriptionExpirationJobTest
         tenants.Setup(x => x.GetActiveTenantsAsync(It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         // Act
-        await Job().RunAsync(MorningOf(order.PeriodEnd!.Value, 6), CancellationToken.None);
+        await RunAt(MorningOf(order.PeriodEnd!.Value, 6));
 
         // Assert
         Assert.Empty(published);
@@ -204,7 +231,7 @@ public class SubscriptionExpirationJobTest
         orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([order]);
 
         // Act
-        await Job().RunAsync(MorningOf(order.PeriodEnd!.Value, -15), CancellationToken.None);
+        await RunAt(MorningOf(order.PeriodEnd!.Value, -15));
 
         // Assert
         Assert.Empty(published);
@@ -222,9 +249,104 @@ public class SubscriptionExpirationJobTest
         orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([order]);
 
         // Act
-        await Job(graceDays: 10).RunAsync(MorningOf(order.PeriodEnd!.Value, 0), CancellationToken.None);
+        await RunAt(MorningOf(order.PeriodEnd!.Value, 0), graceDays: 10);
 
         // Assert
         Assert.Equal(CodeDesignPlus.Net.Security.Abstractions.Models.LicenseStanding.Evaluate(order.PeriodEnd!.Value, order.PeriodEnd!.Value, 10).GraceEndsAt, Assert.Single(published).GraceEndsAt);
+    }
+
+    /// <summary>
+    /// Cada copropiedad se avisa a su hora local (pendings/791): la que no llegó a su hora no se evalúa, aunque tenga
+    /// órdenes, y la que llegó se evalúa con su propio ahora local, no con el reloj de la corrida.
+    /// </summary>
+    [Fact]
+    public async Task RunAsync_ATenantNotDueYet_IsNotWarned()
+    {
+        // Arrange
+        var order = TestOrders.PaidFrom(Instant.FromUtc(2027, 3, 1, 15, 0));
+        orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([order]);
+        var now = MorningOf(order.PeriodEnd!.Value, 7);
+        clock.Setup(x => x.GetCurrentInstant()).Returns(now);
+        Due([], new TenantLocalNow(Guid.NewGuid(), now.InZone(Tijuana)));
+
+        // Act
+        await Job().RunAsync(CancellationToken.None);
+
+        // Assert
+        Assert.Empty(published);
+    }
+
+    [Fact]
+    public async Task RunAsync_ADueTenant_IsEvaluatedWithItsOwnLocalNow()
+    {
+        // Arrange
+        var order = TestOrders.PaidFrom(Instant.FromUtc(2027, 3, 1, 15, 0));
+        orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([order]);
+        clock.Setup(x => x.GetCurrentInstant()).Returns(MorningOf(order.PeriodEnd!.Value, 30));
+        Due([], new TenantLocalNow(TestOrders.TenantId, MorningOf(order.PeriodEnd!.Value, 7).InZone(Bogota)));
+
+        // Act
+        await Job().RunAsync(CancellationToken.None);
+
+        // Assert
+        Assert.Equal(7, Assert.Single(published).DaysRemaining);
+    }
+
+    [Fact]
+    public async Task RunAsync_TwoTenantsInDifferentZones_MarksBothDone()
+    {
+        // Arrange
+        var order = TestOrders.PaidFrom(Instant.FromUtc(2027, 3, 1, 15, 0));
+        orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([order]);
+        var now = MorningOf(order.PeriodEnd!.Value, 7);
+        var bogota = new TenantLocalNow(TestOrders.TenantId, now.InZone(Bogota));
+        var tijuana = new TenantLocalNow(Guid.NewGuid(), now.InZone(Tijuana));
+        clock.Setup(x => x.GetCurrentInstant()).Returns(now);
+        Due([], bogota, tijuana);
+
+        // Act
+        await Job().RunAsync(CancellationToken.None);
+
+        // Assert
+        calendar.Verify(x => x.MarkDoneAsync(SubscriptionExpirationJob.Id, bogota, It.IsAny<CancellationToken>()), Times.Once);
+        calendar.Verify(x => x.MarkDoneAsync(SubscriptionExpirationJob.Id, tijuana, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task RunAsync_OneTenantFails_DoesNotMarkItButMarksTheOtherAndThenFails()
+    {
+        // Arrange
+        var order = TestOrders.PaidFrom(Instant.FromUtc(2027, 3, 1, 15, 0));
+        orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([order]);
+        notices.Setup(x => x.CreateIfAbsentAsync(It.IsAny<SubscriptionNoticeAggregate>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("Mongo is down"));
+        var now = MorningOf(order.PeriodEnd!.Value, 7);
+        var bogota = new TenantLocalNow(TestOrders.TenantId, now.InZone(Bogota));
+        var tijuana = new TenantLocalNow(Guid.NewGuid(), now.InZone(Tijuana));
+        clock.Setup(x => x.GetCurrentInstant()).Returns(now);
+        Due([], bogota, tijuana);
+
+        // Act
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Job().RunAsync(CancellationToken.None));
+
+        // Assert
+        calendar.Verify(x => x.MarkDoneAsync(SubscriptionExpirationJob.Id, bogota, It.IsAny<CancellationToken>()), Times.Never);
+        calendar.Verify(x => x.MarkDoneAsync(SubscriptionExpirationJob.Id, tijuana, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task RunAsync_ATenantWithoutZone_EvaluatesTheOthersAndThenFails()
+    {
+        // Arrange
+        var order = TestOrders.PaidFrom(Instant.FromUtc(2027, 3, 1, 15, 0));
+        orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([order]);
+        var now = MorningOf(order.PeriodEnd!.Value, 7);
+        clock.Setup(x => x.GetCurrentInstant()).Returns(now);
+        Due([Guid.NewGuid()], new TenantLocalNow(TestOrders.TenantId, now.InZone(Bogota)));
+
+        // Act
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Job().RunAsync(CancellationToken.None));
+
+        // Assert
+        Assert.Single(published);
     }
 }

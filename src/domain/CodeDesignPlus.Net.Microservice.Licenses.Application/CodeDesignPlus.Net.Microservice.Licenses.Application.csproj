@@ -8,12 +8,12 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 	</PropertyGroup>
 	<ItemGroup>
-		<PackageReference Include="CodeDesignPlus.Net.Generator" Version="10.0.0-beta.184" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-		<PackageReference Include="CodeDesignPlus.Net.gRpc.Clients" Version="10.0.0-beta.184" />
-		<PackageReference Include="CodeDesignPlus.Net.Redis.Abstractions" Version="10.0.0-beta.184" />
-		<PackageReference Include="CodeDesignPlus.Net.PubSub.Abstractions" Version="10.0.0-beta.184" />
-		<PackageReference Include="CodeDesignPlus.Net.Cache.Abstractions" Version="10.0.0-beta.184" />
-		<PackageReference Include="CodeDesignPlus.Net.File.Storage" Version="10.0.0-beta.184" />
+		<PackageReference Include="CodeDesignPlus.Net.Generator" Version="10.0.0-beta.203" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+		<PackageReference Include="CodeDesignPlus.Net.gRpc.Clients" Version="10.0.0-beta.203" />
+		<PackageReference Include="CodeDesignPlus.Net.Redis.Abstractions" Version="10.0.0-beta.203" />
+		<PackageReference Include="CodeDesignPlus.Net.PubSub.Abstractions" Version="10.0.0-beta.203" />
+		<PackageReference Include="CodeDesignPlus.Net.Cache.Abstractions" Version="10.0.0-beta.203" />
+		<PackageReference Include="CodeDesignPlus.Net.File.Storage" Version="10.0.0-beta.203" />
 		<PackageReference Include="Mapster" Version="10.0.14" />
 		<PackageReference Include="Mapster.DependencyInjection" Version="10.0.14" />
 		<PackageReference Include="Mediator.Abstractions" Version="3.0.2" />
@@ -26,6 +26,6 @@
     <EmbeddedResource Include="Resources\errors.*.json" LogicalName="%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CodeDesignPlus.Net.Exceptions" Version="10.0.0-beta.184" />
+    <PackageReference Include="CodeDesignPlus.Net.Exceptions" Version="10.0.0-beta.203" />
   </ItemGroup>
 </Project>

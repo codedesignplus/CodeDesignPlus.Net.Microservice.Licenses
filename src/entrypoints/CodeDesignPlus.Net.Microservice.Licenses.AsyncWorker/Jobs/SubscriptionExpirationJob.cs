@@ -28,51 +28,76 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.AsyncWorker.Jobs;
 /// Solo avisa a las copropiedades activas del directorio de ms-tenants: una dada de baja conserva sus órdenes durante el
 /// plazo de la baja diferida (pendings/078), y avisarle que renueve sería escribirle a quien ya se fue (pendings/735).
 /// </para>
+/// <para>
+/// Corre cada hora y avisa a cada copropiedad una vez al día, desde las 6:00 de su hora local (regla 80, pendings/791).
+/// Antes corría a las 11:00 UTC, que son las 6:00 en Colombia: se conserva esa hora local. A esa hora ya empezó el día
+/// cuyo aviso se calcula, y el administrador lo encuentra al empezar la jornada. La constancia diaria solo ahorra
+/// corridas; el aviso no se repite por su identificador determinista. Los avisos guardados sin publicar se reintentan en
+/// cada corrida, sin esperar la hora local. El cron no lleva zona: la hora local de cada copropiedad sale de su zona.
+/// </para>
 /// </remarks>
-[RecurringJobOptions("0 11 * * *", jobId: "subscription-expiration-job")]
+[RecurringJobOptions("0 * * * *", jobId: Id)]
 public class SubscriptionExpirationJob(
     IOrderRepository orders,
     ISubscriptionNoticeRepository notices,
     IPubSub pubsub,
     ITenantDirectory tenants,
+    ITenantCalendar calendar,
+    IClock clock,
     IOptions<SubscriptionOptions> options,
     IOptions<SecurityOptions> security,
     ILogger<SubscriptionExpirationJob> logger
 ) : IRecurrentJob
 {
-    /// <inheritdoc/>
-    [DisableConcurrentExecution(timeoutInSeconds: 10 * 60)]
-    public Task ExecuteAsync(IJobCancellationToken jobCancellationToken) => RunAsync(SystemClock.Instance.GetCurrentInstant(), jobCancellationToken.ShutdownToken);
+    /// <summary>
+    /// El identificador del job en Hangfire y de su constancia diaria por copropiedad.
+    /// </summary>
+    public const string Id = "subscription-expiration-job";
 
     /// <summary>
-    /// Emite los avisos que tocan en ese instante.
+    /// La hora local desde la que se avisa a cada copropiedad.
     /// </summary>
-    /// <param name="now">El instante de la corrida.</param>
+    public const int LocalHour = 6;
+
+    /// <inheritdoc/>
+    [DisableConcurrentExecution(timeoutInSeconds: 10 * 60)]
+    public Task ExecuteAsync(IJobCancellationToken jobCancellationToken) => RunAsync(jobCancellationToken.ShutdownToken);
+
+    /// <summary>
+    /// Reintenta los avisos sin publicar y emite los de las copropiedades cuya hora local ya llegó hoy.
+    /// </summary>
     /// <param name="cancellationToken">Token de cancelación.</param>
     /// <returns>La tarea.</returns>
-    /// <exception cref="InvalidOperationException">Si alguna copropiedad falló.</exception>
-    public async Task RunAsync(Instant now, CancellationToken cancellationToken)
+    /// <exception cref="InvalidOperationException">Si alguna copropiedad falló o no tiene zona horaria.</exception>
+    public async Task RunAsync(CancellationToken cancellationToken)
     {
         var failed = 0;
 
         var active = (await tenants.GetActiveTenantsAsync(cancellationToken)).ToHashSet();
 
-        failed += await RepublishUnconfirmedAsync(active, now, cancellationToken);
+        failed += await RepublishUnconfirmedAsync(active, clock.GetCurrentInstant(), cancellationToken);
 
-        var paid = await orders.FindAllPaidAsync(cancellationToken);
-        var withPackages = (await orders.FindAllPaidWithPackagesAsync(cancellationToken) ?? []).ToLookup(x => x.TenantDetail.Id);
+        var due = await calendar.GetTenantsDueAsync(Id, LocalHour, cancellationToken);
         var emitted = 0;
 
-        foreach (var tenantOrders in paid.GroupBy(x => x.TenantDetail.Id).Where(x => active.Contains(x.Key)))
+        if (due.Tenants.Count > 0)
         {
-            try
+            var paid = (await orders.FindAllPaidAsync(cancellationToken)).ToLookup(x => x.TenantDetail.Id);
+            var withPackages = (await orders.FindAllPaidWithPackagesAsync(cancellationToken) ?? []).ToLookup(x => x.TenantDetail.Id);
+
+            foreach (var tenant in due.Tenants)
             {
-                emitted += await NotifyAsync(tenantOrders, withPackages[tenantOrders.Key], now, cancellationToken) ? 1 : 0;
-            }
-            catch (Exception ex)
-            {
-                failed++;
-                logger.LogError(ex, "Failed to evaluate the expiration notices of tenant {TenantId}.", tenantOrders.Key);
+                try
+                {
+                    emitted += await NotifyAsync(paid[tenant.TenantId], withPackages[tenant.TenantId], tenant.Now.ToInstant(), cancellationToken) ? 1 : 0;
+
+                    await calendar.MarkDoneAsync(Id, tenant, cancellationToken);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    failed++;
+                    logger.LogError(ex, "Failed to evaluate the expiration notices of tenant {TenantId}.", tenant.TenantId);
+                }
             }
         }
 
@@ -81,10 +106,15 @@ public class SubscriptionExpirationJob(
             logger.LogInformation("Subscription expiration notices emitted: {Emitted}.", emitted);
         }
 
-        // Sin esto, una copropiedad caída sale en verde en el panel (regla 23).
-        if (failed > 0)
+        foreach (var tenant in due.WithoutZone)
         {
-            throw new InvalidOperationException($"The expiration notices failed for {failed} tenant(s).");
+            logger.LogError("Tenant {TenantId} has no time zone: its expiration notices were not evaluated.", tenant);
+        }
+
+        // Sin esto, una copropiedad caída o sin zona sale en verde en el panel (regla 23).
+        if (failed > 0 || due.WithoutZone.Count > 0)
+        {
+            throw new InvalidOperationException($"The expiration notices failed for {failed} tenant(s) and {due.WithoutZone.Count} tenant(s) have no time zone.");
         }
     }
 
