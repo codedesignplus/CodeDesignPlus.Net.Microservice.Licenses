@@ -96,8 +96,12 @@ public sealed class SubscriptionTimeline
     }
 
     /// <summary>
-    /// La zona horaria de una copropiedad: la de su ciudad o, si no la tiene, la de su país.
+    /// La zona horaria de una copropiedad: la de su ciudad o, si no la tiene o no es reconocible, la de su país.
     /// </summary>
+    /// <remarks>
+    /// Es la misma para la suscripción, los correos y la factura electrónica de la plataforma: una sola regla para saber
+    /// en qué día cae un instante de la copropiedad.
+    /// </remarks>
     /// <param name="tenant">La copropiedad.</param>
     /// <returns>La zona.</returns>
     /// <exception cref="CodeDesignPlus.Net.Exceptions.CodeDesignPlusException">
@@ -105,14 +109,14 @@ public sealed class SubscriptionTimeline
     /// </exception>
     public static DateTimeZone ZoneOf(Tenant tenant)
     {
-        var city = tenant.Location?.City?.Timezone;
-        var id = string.IsNullOrWhiteSpace(city) ? tenant.Location?.Country?.Timezone : city;
-        var zone = string.IsNullOrWhiteSpace(id) ? null : DateTimeZoneProviders.Tzdb.GetZoneOrNull(id);
+        var zone = ZoneOrNull(tenant.Location?.City?.Timezone) ?? ZoneOrNull(tenant.Location?.Country?.Timezone);
 
         DomainGuard.IsNull(zone, Errors.TenantTimeZoneNotResolved);
 
         return zone!;
     }
+
+    private static DateTimeZone? ZoneOrNull(string? id) => string.IsNullOrWhiteSpace(id) ? null : DateTimeZoneProviders.Tzdb.GetZoneOrNull(id);
 
     /// <summary>
     /// La orden en curso: la última que ya empezó; si todas son futuras, la primera.

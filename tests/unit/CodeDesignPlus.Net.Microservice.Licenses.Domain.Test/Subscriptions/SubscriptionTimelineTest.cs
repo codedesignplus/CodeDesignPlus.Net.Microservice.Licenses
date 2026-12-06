@@ -163,10 +163,24 @@ public class SubscriptionTimelineTest
     }
 
     /// <summary>
-    /// Sin una zona reconocible no se cae a UTC: se falla con su propio error (regla 80, pendings/785).
+    /// Si la zona de la ciudad no es reconocible, es la del país.
+    /// </summary>
+    [Fact]
+    public void ZoneOf_CityWithAnUnknownZone_IsTheZoneOfTheCountry()
+    {
+        // Act
+        var zone = SubscriptionTimeline.ZoneOf(TenantIn(cityZone: "Not/AZone", countryZone: "America/Bogota"));
+
+        // Assert
+        Assert.Equal("America/Bogota", zone.Id);
+    }
+
+    /// <summary>
+    /// Sin una zona reconocible ni en la ciudad ni en el país no se cae a UTC: se falla con su propio error (regla 80,
+    /// pendings/785).
     /// </summary>
     [Theory]
-    [InlineData("Not/AZone", "America/Bogota")]
+    [InlineData("Not/AZone", "Not/AZone")]
     [InlineData("", "Not/AZone")]
     public void ZoneOf_WithoutARecognizableZone_ThrowsTenantTimeZoneNotResolved(string cityZone, string countryZone)
     {
