@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Package.Commands.CreatePackage;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Package.Commands.DeletePackage;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Package.Commands.UpdatePackage;
@@ -24,6 +25,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Rest.Controllers;
 /// <param name="userContext">User context for the tenant of the session.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Paquetes adicionales")]
 public class PackageController(IMediator mediator, IMapper mapper, IUserContext userContext) : ControllerBase
 {
     /// <summary>
@@ -36,6 +38,7 @@ public class PackageController(IMediator mediator, IMapper mapper, IUserContext 
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A page of public packages.</returns>
     [HttpGet]
+    [Description("Consultar los paquetes públicos")]
     [AllowAnonymous]
     [ProducesResponseType<Pagination<PackageDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPackages([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
@@ -53,6 +56,7 @@ public class PackageController(IMediator mediator, IMapper mapper, IUserContext 
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A page of packages.</returns>
     [HttpGet("all")]
+    [Description("Consultar todos los paquetes")]
     [ProducesResponseType<Pagination<PackageDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAllPackages([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
     {
@@ -68,6 +72,7 @@ public class PackageController(IMediator mediator, IMapper mapper, IUserContext 
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The packages.</returns>
     [HttpGet("available")]
+    [Description("Consultar los paquetes que puede comprar la copropiedad")]
     [ProducesResponseType<List<PackageDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAvailablePackages(CancellationToken cancellationToken)
     {
@@ -84,6 +89,7 @@ public class PackageController(IMediator mediator, IMapper mapper, IUserContext 
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The package.</returns>
     [HttpGet("{id}")]
+    [Description("Consultar un paquete público por id")]
     [AllowAnonymous]
     [ProducesResponseType<PackageDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPackageById(Guid id, CancellationToken cancellationToken)
@@ -101,6 +107,7 @@ public class PackageController(IMediator mediator, IMapper mapper, IUserContext 
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The package.</returns>
     [HttpGet("all/{id}")]
+    [Description("Consultar cualquier paquete por id")]
     [ProducesResponseType<PackageDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAnyPackageById(Guid id, CancellationToken cancellationToken)
     {
@@ -119,6 +126,7 @@ public class PackageController(IMediator mediator, IMapper mapper, IUserContext 
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The quote.</returns>
     [HttpPost("quote")]
+    [Description("Cotizar un paquete")]
     [AllowAnonymous]
     public async Task<IActionResult> Quote([FromBody] PackageSelectionInput data, CancellationToken cancellationToken)
     {
@@ -139,6 +147,7 @@ public class PackageController(IMediator mediator, IMapper mapper, IUserContext 
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The package was created.</returns>
     [HttpPost]
+    [Description("Crear un paquete")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreatePackage([FromBody] CreatePackageDto data, CancellationToken cancellationToken)
     {
@@ -158,6 +167,7 @@ public class PackageController(IMediator mediator, IMapper mapper, IUserContext 
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The package was updated.</returns>
     [HttpPut("{id}")]
+    [Description("Actualizar un paquete")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdatePackage(Guid id, [FromBody] UpdatePackageDto data, CancellationToken cancellationToken)
     {
@@ -178,6 +188,7 @@ public class PackageController(IMediator mediator, IMapper mapper, IUserContext 
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The package was deleted.</returns>
     [HttpDelete("{id}")]
+    [Description("Eliminar un paquete")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeletePackage(Guid id, CancellationToken cancellationToken)
     {

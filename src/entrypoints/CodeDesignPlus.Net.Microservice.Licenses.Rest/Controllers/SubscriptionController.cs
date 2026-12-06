@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Order.DataTransferObjects;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Subscriptions.Commands.ChangeSubscription;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Subscriptions.Commands.RenewSubscription;
@@ -22,6 +23,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Rest.Controllers;
 /// <param name="userContext">User context for accessing the authenticated user's tenant.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Suscripción de la copropiedad")]
 public class SubscriptionController(IMediator mediator, IMapper mapper, IUserContext userContext) : ControllerBase
 {
     /// <summary>
@@ -36,6 +38,7 @@ public class SubscriptionController(IMediator mediator, IMapper mapper, IUserCon
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The payment was started, or the renewal was confirmed without payment.</returns>
     [HttpPost("renew")]
+    [Description("Renovar la licencia")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PaymentResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -59,6 +62,7 @@ public class SubscriptionController(IMediator mediator, IMapper mapper, IUserCon
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The licenses with their quote.</returns>
     [HttpGet("change-options")]
+    [Description("Consultar las licencias a las que se puede cambiar")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<ChangeOptionDto>))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -81,6 +85,7 @@ public class SubscriptionController(IMediator mediator, IMapper mapper, IUserCon
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The payment was started, or the change was confirmed without payment.</returns>
     [HttpPost("change")]
+    [Description("Cambiar a una licencia mayor")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PaymentResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -104,6 +109,7 @@ public class SubscriptionController(IMediator mediator, IMapper mapper, IUserCon
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The quote of the renewal.</returns>
     [HttpPost("renewal-quote")]
+    [Description("Cotizar la renovación")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RenewalQuoteDto))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     public async Task<IActionResult> RenewalQuote([FromBody] RenewalQuoteRequest data, CancellationToken cancellationToken)
@@ -122,6 +128,7 @@ public class SubscriptionController(IMediator mediator, IMapper mapper, IUserCon
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The payment was started, or the purchase was confirmed without payment.</returns>
     [HttpPost("packages")]
+    [Description("Comprar un paquete adicional")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PaymentResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     public async Task<IActionResult> PurchasePackage([FromBody] PurchasePackageDto data, CancellationToken cancellationToken)

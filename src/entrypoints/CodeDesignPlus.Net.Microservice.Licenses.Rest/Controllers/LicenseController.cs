@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.AspNetCore.Authorization;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.License.DataTransferObjects;
@@ -15,6 +16,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Rest.Controllers;
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Licencias")]
 public class LicenseController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
@@ -28,6 +30,7 @@ public class LicenseController(IMediator mediator, IMapper mapper) : ControllerB
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A page of public licenses.</returns>
     [HttpGet]
+    [Description("Consultar las licencias públicas")]
     [AllowAnonymous]
     [ProducesResponseType<Pagination<LicenseDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetLicenses([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
@@ -47,6 +50,7 @@ public class LicenseController(IMediator mediator, IMapper mapper) : ControllerB
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A page of licenses.</returns>
     [HttpGet("all")]
+    [Description("Consultar todas las licencias")]
     [ProducesResponseType<Pagination<LicenseDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAllLicenses([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
     {
@@ -65,6 +69,7 @@ public class LicenseController(IMediator mediator, IMapper mapper) : ControllerB
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The license.</returns>
     [HttpGet("{id}")]
+    [Description("Consultar una licencia pública por id")]
     [AllowAnonymous]
     [ProducesResponseType<LicenseDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetLicenseById(Guid id, CancellationToken cancellationToken)
@@ -84,6 +89,7 @@ public class LicenseController(IMediator mediator, IMapper mapper) : ControllerB
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The license.</returns>
     [HttpGet("all/{id}")]
+    [Description("Consultar cualquier licencia por id")]
     [ProducesResponseType<LicenseDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAnyLicenseById(Guid id, CancellationToken cancellationToken)
     {
@@ -104,6 +110,7 @@ public class LicenseController(IMediator mediator, IMapper mapper) : ControllerB
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The license was created.</returns>
     [HttpPost]
+    [Description("Crear una licencia")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateLicense([FromBody] CreateLicenseDto data, CancellationToken cancellationToken)
     {
@@ -120,6 +127,7 @@ public class LicenseController(IMediator mediator, IMapper mapper) : ControllerB
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The module was added.</returns>
     [HttpPost("{id}/module")]
+    [Description("Agregar un módulo a una licencia")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> AddModules(Guid id, [FromBody] AddModuleDto data, CancellationToken cancellationToken)
     {
@@ -142,6 +150,7 @@ public class LicenseController(IMediator mediator, IMapper mapper) : ControllerB
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The license was updated.</returns>
     [HttpPut("{id}")]
+    [Description("Actualizar una licencia")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateLicense(Guid id, [FromBody] UpdateLicenseDto data, CancellationToken cancellationToken)
     {
@@ -162,6 +171,7 @@ public class LicenseController(IMediator mediator, IMapper mapper) : ControllerB
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The license was deleted.</returns>
     [HttpDelete("{id}")]
+    [Description("Eliminar una licencia")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteLicense(Guid id, CancellationToken cancellationToken)
     {
@@ -178,6 +188,7 @@ public class LicenseController(IMediator mediator, IMapper mapper) : ControllerB
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The module was removed.</returns>
     [HttpDelete("{id}/module/{idModule}")]
+    [Description("Quitar un módulo de una licencia")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RemoveModule(Guid id, Guid idModule, CancellationToken cancellationToken)
     {

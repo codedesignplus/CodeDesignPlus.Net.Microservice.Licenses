@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Order.DataTransferObjects;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.GetAnyOrderReceiptUrl;
@@ -18,6 +19,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Rest.Controllers;
 /// <param name="userContext">User context for accessing the authenticated user's tenant.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Órdenes de compra de licencias y paquetes")]
 public class OrderController(IMediator mediator, IMapper mapper, IUserContext userContext) : ControllerBase
 {
     /// <summary>
@@ -31,6 +33,7 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A page of orders.</returns>
     [HttpGet("all")]
+    [Description("Consultar todas las órdenes")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Pagination<OrderDto>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -53,6 +56,7 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The order.</returns>
     [HttpGet("all/{id}")]
+    [Description("Consultar cualquier orden por id")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(OrderDto))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -75,6 +79,7 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A signed link to download the receipt. Without a receipt yet, the answer is 204.</returns>
     [HttpGet("all/{id}/receipt-url")]
+    [Description("Obtener el enlace del comprobante de cualquier orden")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(string))]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
@@ -99,6 +104,7 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A page of orders.</returns>
     [HttpGet]
+    [Description("Consultar mis órdenes")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Pagination<OrderDto>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -124,6 +130,7 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The order.</returns>
     [HttpGet("{id}")]
+    [Description("Consultar una orden por id")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(OrderDto))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -147,6 +154,7 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A signed link to download the receipt. Without a receipt yet, the answer is 204.</returns>
     [HttpGet("{id}/receipt-url")]
+    [Description("Obtener el enlace del comprobante de una orden")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(string))]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -169,6 +177,7 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The subscription.</returns>
     [HttpGet("subscription")]
+    [Description("Consultar la suscripción de la copropiedad")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SubscriptionDto))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -195,6 +204,7 @@ public class OrderController(IMediator mediator, IMapper mapper, IUserContext us
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The payment was started.</returns>
     [HttpPost("{id}")]
+    [Description("Comprar una licencia")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PaymentResponse))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ProblemDetails))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
