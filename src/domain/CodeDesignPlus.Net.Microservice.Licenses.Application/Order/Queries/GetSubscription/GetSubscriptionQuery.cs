@@ -6,4 +6,4 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.Get
 /// Query para obtener la suscripción de la copropiedad autenticada (pendings/735).
 /// </summary>
 /// <param name="TenantId">El GUID del tenant (extraído del JWT).</param>
-public record GetSubscriptionQuery(Guid TenantId) : IRequest<SubscriptionDto>;
+public record GetSubscriptionQuery(Guid TenantId) : IQuery<SubscriptionDto>;

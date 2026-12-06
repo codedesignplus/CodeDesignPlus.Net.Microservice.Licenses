@@ -11,7 +11,7 @@ using CodeDesignPlus.Net.Microservice.Licenses.Application.License.Queries.GetLi
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
 using CodeDesignPlus.Net.Microservice.Licenses.Rest.Controllers;
-using MediatR;
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Xunit;

@@ -20,11 +20,11 @@ public class PayOrderCommandHandler(
     IOptions<OnlinePaymentOptions> onlinePayment,
     IPackageRepository packages,
     IOptions<TenantDocumentOptions> tenantDocument
-) : IRequestHandler<PayOrderCommand, PaymentResponse>
+) : ICommandHandler<PayOrderCommand, PaymentResponse>
 {
     public const string MODULE = "Licenses";
 
-    public async Task<PaymentResponse> Handle(PayOrderCommand request, CancellationToken cancellationToken)
+    public async ValueTask<PaymentResponse> Handle(PayOrderCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

@@ -178,4 +178,10 @@ public class Errors : IErrorCodes
     /// Argumentos: lo escrito, lo escrito sin el último dígito, ese último dígito y el dígito de todo lo escrito.
     /// </summary>
     public static readonly Error DocumentCheckDigitMayBeAttached = new("284");
+
+    /// <summary>
+    /// No se pudo resolver la zona horaria de la copropiedad: ni su ciudad ni su país tienen una reconocible. No hay zona
+    /// de respaldo: la zona siempre sale de la copropiedad (regla 80, pendings/785).
+    /// </summary>
+    public static readonly Error TenantTimeZoneNotResolved = new("293");
 }

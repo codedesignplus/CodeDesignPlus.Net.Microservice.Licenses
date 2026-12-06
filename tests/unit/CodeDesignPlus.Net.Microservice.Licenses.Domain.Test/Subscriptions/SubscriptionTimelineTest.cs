@@ -1,5 +1,8 @@
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.ServiceDomain;
+using CodeDesignPlus.Net.ValueObjects.Location;
+using CodeDesignPlus.Net.ValueObjects.User;
+using Tenant = CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects.Tenant;
 using static CodeDesignPlus.Net.Microservice.Licenses.Domain.Test.Subscriptions.SubscriptionOrders;
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.Domain.Test.Subscriptions;
@@ -131,6 +134,74 @@ public class SubscriptionTimelineTest
 
         // Assert
         Assert.Equal(CodeDesignPlus.Net.Security.Abstractions.Models.LicenseStanding.Evaluate(subscription.PaidThrough, subscription.PaidThrough, Grace).GraceEndsAt, graceEndsAt);
+    }
+
+    /// <summary>
+    /// La zona es la de la ciudad de la copropiedad.
+    /// </summary>
+    [Fact]
+    public void ZoneOf_CityWithZone_IsTheZoneOfTheCity()
+    {
+        // Act
+        var zone = SubscriptionTimeline.ZoneOf(TenantIn(cityZone: "America/Mexico_City", countryZone: "America/Bogota"));
+
+        // Assert
+        Assert.Equal("America/Mexico_City", zone.Id);
+    }
+
+    /// <summary>
+    /// Si la ciudad no tiene zona, es la del país.
+    /// </summary>
+    [Fact]
+    public void ZoneOf_CityWithoutZone_IsTheZoneOfTheCountry()
+    {
+        // Act
+        var zone = SubscriptionTimeline.ZoneOf(TenantIn(cityZone: "", countryZone: "America/Bogota"));
+
+        // Assert
+        Assert.Equal("America/Bogota", zone.Id);
+    }
+
+    /// <summary>
+    /// Si la zona de la ciudad no es reconocible, es la del país.
+    /// </summary>
+    [Fact]
+    public void ZoneOf_CityWithAnUnknownZone_IsTheZoneOfTheCountry()
+    {
+        // Act
+        var zone = SubscriptionTimeline.ZoneOf(TenantIn(cityZone: "Not/AZone", countryZone: "America/Bogota"));
+
+        // Assert
+        Assert.Equal("America/Bogota", zone.Id);
+    }
+
+    /// <summary>
+    /// Sin una zona reconocible ni en la ciudad ni en el país no se cae a UTC: se falla con su propio error (regla 80,
+    /// pendings/785).
+    /// </summary>
+    [Theory]
+    [InlineData("Not/AZone", "Not/AZone")]
+    [InlineData("", "Not/AZone")]
+    public void ZoneOf_WithoutARecognizableZone_ThrowsTenantTimeZoneNotResolved(string cityZone, string countryZone)
+    {
+        // Act
+        var exception = Assert.Throws<CodeDesignPlusException>(() => SubscriptionTimeline.ZoneOf(TenantIn(cityZone, countryZone)));
+
+        // Assert
+        Assert.Equal(Errors.TenantTimeZoneNotResolved.Code, exception.Code);
+    }
+
+    private static Tenant TenantIn(string cityZone, string countryZone)
+    {
+        var location = OrdenDePrueba.Ubicacion();
+        var country = Country.Create(location.Country.Id, location.Country.Name, location.Country.Alpha2, location.Country.Alpha3, location.Country.Code, location.Country.PhoneCode, countryZone, location.Country.Currency);
+        var city = City.Create(location.City.Id, location.City.Name, cityZone);
+
+        return Tenant.Create(
+            OrdenDePrueba.TenantId, "Conjunto Malpelo", null,
+            TypeDocument.Create("NIT", "Numero de Identificacion Tributaria"),
+            "900123456", "+573001234567", "admin@malpelo.com",
+            Location.Create(country, location.State, city, location.Locality, location.Neighborhood, location.Address, location.PostalCode));
     }
 
     private static ValueObjects.License Annual() => ValueObjects.License.Create(

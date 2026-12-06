@@ -2,5 +2,5 @@ using CodeDesignPlus.Net.Microservice.Licenses.Application.Order.DataTransferObj
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.GetOrderById;
 
-public record GetOrderByIdQuery(Guid Id) : IRequest<OrderDto>;
+public record GetOrderByIdQuery(Guid Id) : IQuery<OrderDto>;
 

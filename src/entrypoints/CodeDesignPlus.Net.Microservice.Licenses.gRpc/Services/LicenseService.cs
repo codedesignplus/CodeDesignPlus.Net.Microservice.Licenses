@@ -2,7 +2,7 @@ using CodeDesignPlus.Net.Microservice.Licenses.Application;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.GetTenantLicense;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.gRpc.Services;
 

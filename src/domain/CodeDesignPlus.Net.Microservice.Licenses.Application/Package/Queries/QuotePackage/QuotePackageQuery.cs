@@ -12,15 +12,15 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Package.Queries.Q
 /// <param name="PackageId">El paquete.</param>
 /// <param name="Selections">Lo elegido por clave de componente.</param>
 /// <param name="TenantId">La copropiedad de la sesión; vacía en la landing sin sesión.</param>
-public record QuotePackageQuery(Guid PackageId, Dictionary<string, string>? Selections, Guid TenantId) : IRequest<PackageQuoteDto>;
+public record QuotePackageQuery(Guid PackageId, Dictionary<string, string>? Selections, Guid TenantId) : IQuery<PackageQuoteDto>;
 
 /// <summary>
 /// Cotiza un paquete.
 /// </summary>
-public class QuotePackageQueryHandler(IPackageRepository packages, IOrderRepository orders, ICreditBalanceRepository creditBalances) : IRequestHandler<QuotePackageQuery, PackageQuoteDto>
+public class QuotePackageQueryHandler(IPackageRepository packages, IOrderRepository orders, ICreditBalanceRepository creditBalances) : IQueryHandler<QuotePackageQuery, PackageQuoteDto>
 {
     /// <inheritdoc/>
-    public async Task<PackageQuoteDto> Handle(QuotePackageQuery request, CancellationToken cancellationToken)
+    public async ValueTask<PackageQuoteDto> Handle(QuotePackageQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

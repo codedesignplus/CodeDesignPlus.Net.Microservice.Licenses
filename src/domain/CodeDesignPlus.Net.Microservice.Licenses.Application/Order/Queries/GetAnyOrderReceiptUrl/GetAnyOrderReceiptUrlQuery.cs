@@ -5,7 +5,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.Get
 /// <c>GET Order/all/{id}</c> (pendings/674).
 /// </summary>
 /// <param name="OrderId">The order.</param>
-public record GetAnyOrderReceiptUrlQuery(Guid OrderId) : IRequest<string?>;
+public record GetAnyOrderReceiptUrlQuery(Guid OrderId) : IQuery<string?>;
 
 /// <summary>
 /// Validator of <see cref="GetAnyOrderReceiptUrlQuery"/>.

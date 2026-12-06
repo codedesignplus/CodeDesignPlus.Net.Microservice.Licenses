@@ -3,61 +3,66 @@ using System;
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.DataTransferObjects;
 
 /// <summary>
-/// Enum para el tipo de acción que el sistema debe tomar después de iniciar un pago.
+/// What the client does after a payment is started.
 /// </summary>
 public enum NextActionType
 {
     /// <summary>
-    /// No se requiere ninguna acción adicional.
+    /// Nothing: the order is already settled.
     /// </summary>
     None,
     /// <summary>
-    /// Redirigir al usuario a una URL específica proporcionada por el proveedor de pagos.
+    /// Send the buyer to <c>redirectUrl</c>, the checkout of the payment gateway.
     /// </summary>
     Redirect,
     /// <summary>
-    /// El frontend debe mostrar un widget de pago integrado proporcionado por el proveedor de pagos.
+    /// Show the payment widget of the gateway inside the page.
     /// </summary>
     DisplayWidget,
     /// <summary>
-    /// Esperar una confirmación externa (por ejemplo, un webhook) antes de proceder.
+    /// Wait: the gateway confirms the payment later. Read the order to know the outcome.
     /// </summary>
     WaitConfirmation
 }
 
 /// <summary>
-/// DTO que representa la respuesta después de iniciar un pago.
+/// The outcome of starting the payment of an order.
 /// </summary>
 public class PaymentResponse
 {
     /// <summary>
-    /// La orden cuyo pago se inició. Si se reutilizó una renovación o un cambio que ya esperaba su pago, es esa orden y no
-    /// la del id enviado (pendings/735): la pantalla espera el desenlace leyendo <c>GET Order/{id}</c> con este id.
+    /// The order whose payment was started. When a renewal or a change was already waiting for its payment, it is that order and not the one sent: read <c>GET /api/Order/{id}</c> with this identifier to follow the payment.
     /// </summary>
+    /// <example>c4f2a8e1-7b3d-4a9c-8e5f-2b6d1a0c9e73</example>
     public Guid Id { get; set; }
     /// <summary>
-    /// Indica si la iniciación del pago fue exitosa.
+    /// Whether the payment could be started.
     /// </summary>
+    /// <example>true</example>
     public bool Success { get; set; }
     /// <summary>
-    /// El ID del pago en nuestro sistema.
+    /// The identifier of the payment.
     /// </summary>
+    /// <example>8e1b5c3a-9d2f-4a7e-b6c0-3f4a2d1e5b98</example>
     public Guid PaymentId { get; set; }
     /// <summary>
-    /// La siguiente acción que el sistema debe tomar.
+    /// What the client does next.
     /// </summary>
+    /// <example>Redirect</example>
     public NextActionType NextAction { get; set; }
     /// <summary>
-    /// URL de redirección proporcionada por el proveedor de pagos.
+    /// Where to send the buyer when <c>nextAction</c> is <c>Redirect</c>: the checkout of the payment gateway.
     /// </summary>
+    /// <example>https://checkout.wompi.co/l/VPOS_tby2Ad</example>
     public string? RedirectUrl { get; set; }
     /// <summary>
-    /// Metadatos adicionales proporcionados por el proveedor de pagos.
+    /// Additional data of the payment gateway.
     /// </summary>
+    /// <example>{}</example>
     public Dictionary<string, string> Metadata { get; set; } = [];
     /// <summary>
-    /// Si la orden quedó pagada sin pasar por la pasarela: el crédito y el saldo a favor cubrieron todo el precio
-    /// (pendings/735, 738). Con <c>true</c> no hay a dónde redirigir y <see cref="NextAction"/> es <c>None</c>.
+    /// Whether the order was settled without going to the gateway, because the credit and the credit balance covered the whole price. Then <c>nextAction</c> is <c>None</c>.
     /// </summary>
+    /// <example>false</example>
     public bool ConfirmedWithoutPayment { get; set; }
 }

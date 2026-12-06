@@ -12,7 +12,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.Get
 /// uno roto. Solo firma el recibo de una orden de la copropiedad de la sesión o que creó el usuario.
 /// </remarks>
 public class GetOrderReceiptUrlQueryHandler(IOrderRepository repository, IFileStorage fileStorage, IUserContext user)
-    : IRequestHandler<GetOrderReceiptUrlQuery, string?>
+    : IQueryHandler<GetOrderReceiptUrlQuery, string?>
 {
     /// <summary>
     /// Emite una firma nueva para el recibo de la orden.
@@ -20,7 +20,7 @@ public class GetOrderReceiptUrlQueryHandler(IOrderRepository repository, IFileSt
     /// <param name="request">La consulta con el identificador de la orden.</param>
     /// <param name="cancellationToken">Token para monitorear solicitudes de cancelacion.</param>
     /// <returns>La URL firmada, o <c>null</c> si la orden todavia no tiene recibo.</returns>
-    public async Task<string?> Handle(GetOrderReceiptUrlQuery request, CancellationToken cancellationToken)
+    public async ValueTask<string?> Handle(GetOrderReceiptUrlQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

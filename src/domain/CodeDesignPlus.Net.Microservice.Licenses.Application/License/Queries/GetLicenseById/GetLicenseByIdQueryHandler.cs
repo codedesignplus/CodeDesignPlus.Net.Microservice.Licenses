@@ -4,9 +4,9 @@ using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.License.Queries.GetLicenseById;
 
-public class GetLicenseByIdQueryHandler(ILicenseRepository repository, IOrderRepository orders, IMapper mapper, ICacheManager cacheManager) : IRequestHandler<GetLicenseByIdQuery, LicenseDto>
+public class GetLicenseByIdQueryHandler(ILicenseRepository repository, IOrderRepository orders, IMapper mapper, ICacheManager cacheManager) : IQueryHandler<GetLicenseByIdQuery, LicenseDto>
 {
-    public async Task<LicenseDto> Handle(GetLicenseByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<LicenseDto> Handle(GetLicenseByIdQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

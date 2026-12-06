@@ -14,7 +14,7 @@ using CodeDesignPlus.Net.Microservice.Licenses.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Repositories;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Configuration;
 using Xunit;
 using GrpcPaymentStatus = CodeDesignPlus.Net.gRpc.Clients.Services.Payment.PaymentStatus;
@@ -32,9 +32,9 @@ public class ElectronicInvoiceHandlersTest
 
     public ElectronicInvoiceHandlersTest()
     {
-        mediator.Setup(x => x.Send(It.IsAny<IRequest>(), It.IsAny<CancellationToken>()))
-            .Callback<IRequest, CancellationToken>((command, _) => sent.Add(command))
-            .Returns(Task.CompletedTask);
+        mediator.Setup(x => x.Send(It.IsAny<ICommand>(), It.IsAny<CancellationToken>()))
+            .Callback<ICommand<Unit>, CancellationToken>((command, _) => sent.Add(command))
+            .ReturnsAsync(Unit.Value);
     }
 
     /// <summary>

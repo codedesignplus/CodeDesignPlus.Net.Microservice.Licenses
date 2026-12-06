@@ -105,7 +105,7 @@ public class PayOrderTenantDocumentTest
         var handler = this.Handler(Configured);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(this.Command(TaxId, numberDocument), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(this.Command(TaxId, numberDocument), CancellationToken.None));
 
         // Assert
         Assert.Equal(code, exception.Code);
@@ -124,7 +124,7 @@ public class PayOrderTenantDocumentTest
         var handler = this.Handler(Configured);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(this.Command(TaxId, "900765432"), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(this.Command(TaxId, "900765432"), CancellationToken.None));
 
         // Assert
         Assert.Equal("Este tipo de documento se escribe con guion y dígito de verificación. Si 900765432 es el número sin el dígito, escríbelo así: 900765432-6.", exception.Error!.Value.GetMessage("es"));

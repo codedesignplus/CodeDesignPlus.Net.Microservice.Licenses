@@ -1,7 +1,4 @@
 using System.Reflection;
-using System.Text.Json;
-using JsonSerializer = System.Text.Json.JsonSerializer;
-using System.Text.Json.Serialization;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
 using CodeDesignPlus.Net.ValueObjects.Financial;
@@ -31,12 +28,6 @@ public class PackageSeedService(IServiceScopeFactory scopeFactory, IConfiguratio
     /// El usuario del sistema que firma lo sembrado (regla 64).
     /// </summary>
     public static readonly Guid SystemUserId = Guid.Parse("10000000-0000-0000-0000-000000000001");
-
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        Converters = { new JsonStringEnumConverter() }
-    };
 
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -80,8 +71,9 @@ public class PackageSeedService(IServiceScopeFactory scopeFactory, IConfiguratio
             ?? throw new InvalidOperationException($"No existe {fileName}: el país '{country}' no tiene paquetes para sembrar.");
 
         using var stream = assembly.GetManifestResourceStream(resourceName)!;
+        using var reader = new StreamReader(stream);
 
-        return JsonSerializer.Deserialize<List<PackageSeed>>(stream, Options)!;
+        return JsonSerializer.Deserialize<List<PackageSeed>>(reader.ReadToEnd())!;
     }
 
     /// <summary>

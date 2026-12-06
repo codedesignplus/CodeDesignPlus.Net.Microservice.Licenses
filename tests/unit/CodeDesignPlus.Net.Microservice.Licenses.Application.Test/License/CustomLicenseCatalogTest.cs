@@ -59,7 +59,7 @@ public class CustomLicenseCatalogTest
         var request = new PayOrderCommand(Guid.NewGuid(), null!, new OrderLicenseDto { Id = Elite, BillingType = BillingType.Monthly }, TestOrders.BuildTenant(), "2026-11-02");
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => PayOrder(new Mock<IPaymentGrpc>()).Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await PayOrder(new Mock<IPaymentGrpc>()).Handle(request, CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.LicenseIsNotForSale.GetCode(), exception.Code);
@@ -127,7 +127,7 @@ public class CustomLicenseCatalogTest
         cache.Setup(x => x.GetAsync<LicenseDto>(Elite.ToString())).ReturnsAsync(new LicenseDto { Id = Elite, ShowInLandingPage = false });
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => new GetLicenseByIdQueryHandler(licenses.Object, orders.Object, Mock.Of<IMapper>(), cache.Object).Handle(new GetLicenseByIdQuery(Elite, ForSaleOnly: true), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await new GetLicenseByIdQueryHandler(licenses.Object, orders.Object, Mock.Of<IMapper>(), cache.Object).Handle(new GetLicenseByIdQuery(Elite, ForSaleOnly: true), CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.LicenseNotFound.GetCode(), exception.Code);

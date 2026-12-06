@@ -8,15 +8,15 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Package.Queries.G
 /// </summary>
 /// <param name="Criteria">El criterio de la pantalla.</param>
 /// <param name="ForSaleOnly"><c>true</c> en el catálogo público: solo los visibles en la landing.</param>
-public record GetAllPackagesQuery(C.Criteria Criteria, bool ForSaleOnly) : IRequest<Pagination<PackageDto>>;
+public record GetAllPackagesQuery(C.Criteria Criteria, bool ForSaleOnly) : IQuery<Pagination<PackageDto>>;
 
 /// <summary>
 /// Lista los paquetes.
 /// </summary>
-public class GetAllPackagesQueryHandler(IPackageRepository repository) : IRequestHandler<GetAllPackagesQuery, Pagination<PackageDto>>
+public class GetAllPackagesQueryHandler(IPackageRepository repository) : IQueryHandler<GetAllPackagesQuery, Pagination<PackageDto>>
 {
     /// <inheritdoc/>
-    public async Task<Pagination<PackageDto>> Handle(GetAllPackagesQuery request, CancellationToken cancellationToken)
+    public async ValueTask<Pagination<PackageDto>> Handle(GetAllPackagesQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

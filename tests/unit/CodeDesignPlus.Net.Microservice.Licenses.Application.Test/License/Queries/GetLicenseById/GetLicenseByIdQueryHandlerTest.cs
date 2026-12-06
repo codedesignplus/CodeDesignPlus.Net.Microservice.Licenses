@@ -67,7 +67,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Test.License.Quer
             GetLicenseByIdQuery request = null!;
 
             // Act & Assert
-            var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+            var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
             Assert.Equal(Errors.InvalidRequest.GetCode(), exception.Code);
             Assert.Equal(Errors.InvalidRequest.GetMessage(), exception.Message);
@@ -140,7 +140,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Test.License.Quer
             repositoryMock.Setup(x => x.FindAsync<LicenseAggregate>(request.Id, It.IsAny<CancellationToken>())).ReturnsAsync((LicenseAggregate)null!);
 
             // Act & Assert
-            var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+            var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
             Assert.Equal(Errors.LicenseNotFound.GetCode(), exception.Code);
             Assert.Equal(Errors.LicenseNotFound.GetMessage(), exception.Message);

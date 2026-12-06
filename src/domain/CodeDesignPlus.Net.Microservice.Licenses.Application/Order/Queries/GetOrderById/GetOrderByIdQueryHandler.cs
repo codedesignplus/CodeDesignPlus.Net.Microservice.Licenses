@@ -9,9 +9,9 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.Get
 /// La orden de otra copropiedad responde el mismo «orden no encontrada» que una que no existe, para que su id no revele
 /// si existe. La plataforma lee cualquier orden con <see cref="GetAnyOrderById.GetAnyOrderByIdQuery"/>.
 /// </remarks>
-public class GetOrderByIdQueryHandler(IOrderRepository repository, IMapper mapper, IUserContext user) : IRequestHandler<GetOrderByIdQuery, OrderDto>
+public class GetOrderByIdQueryHandler(IOrderRepository repository, IMapper mapper, IUserContext user) : IQueryHandler<GetOrderByIdQuery, OrderDto>
 {
-    public async Task<OrderDto> Handle(GetOrderByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<OrderDto> Handle(GetOrderByIdQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

@@ -5,10 +5,10 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Package.Commands.
 /// <summary>
 /// Cambia un paquete del catálogo (pendings/739).
 /// </summary>
-public class UpdatePackageCommandHandler(IPackageRepository repository, IUserContext user, IPubSub pubsub, ICurrencyGrpc currencyGrpc) : IRequestHandler<UpdatePackageCommand>
+public class UpdatePackageCommandHandler(IPackageRepository repository, IUserContext user, IPubSub pubsub, ICurrencyGrpc currencyGrpc) : ICommandHandler<UpdatePackageCommand>
 {
     /// <inheritdoc/>
-    public async Task Handle(UpdatePackageCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdatePackageCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -23,5 +23,7 @@ public class UpdatePackageCommandHandler(IPackageRepository repository, IUserCon
         await repository.UpdateAsync(package, cancellationToken);
 
         await pubsub.PublishAsync(package.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }

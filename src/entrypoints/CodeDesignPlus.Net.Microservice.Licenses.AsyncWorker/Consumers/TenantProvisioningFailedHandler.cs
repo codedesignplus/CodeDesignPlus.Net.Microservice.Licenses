@@ -1,6 +1,6 @@
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Commands.FailProvisioningStep;
 using CodeDesignPlus.Net.Microservice.Licenses.AsyncWorker.DomainEvents;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.AsyncWorker.Consumers;
 

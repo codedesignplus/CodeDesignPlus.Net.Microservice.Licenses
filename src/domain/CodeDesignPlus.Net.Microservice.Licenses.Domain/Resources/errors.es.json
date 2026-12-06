@@ -146,6 +146,7 @@
     "281": "Este tipo de documento se escribe con guion y dígito de verificación. Si {0} es el número sin el dígito, escríbelo así: {0}-{1}.",
     "282": "El dígito de verificación no corresponde: el de {0} es {1}, no {2}. Escríbelo así: {0}-{1}.",
     "283": "Este tipo de documento se escribe solo con dígitos, seguidos de un guion y el dígito de verificación, sin puntos ni espacios.",
-    "284": "Este tipo de documento se escribe con guion y dígito de verificación. Si {0} ya incluye el dígito, escríbelo así: {1}-{2}. Si no lo incluye, así: {0}-{3}."
+    "284": "Este tipo de documento se escribe con guion y dígito de verificación. Si {0} ya incluye el dígito, escríbelo así: {1}-{2}. Si no lo incluye, así: {0}-{3}.",
+    "293": "No se pudo resolver la zona horaria de la copropiedad: ni su ciudad ni su país tienen una reconocida. Revisa su ubicación."
   }
 }

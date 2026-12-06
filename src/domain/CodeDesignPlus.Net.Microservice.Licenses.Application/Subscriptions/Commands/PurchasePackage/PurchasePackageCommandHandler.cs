@@ -18,10 +18,10 @@ public class PurchasePackageCommandHandler(
     ISubscriptionCheckout checkout,
     IUserContext user,
     ITenantSnapshots tenants
-) : IRequestHandler<PurchasePackageCommand, PaymentResponse>
+) : ICommandHandler<PurchasePackageCommand, PaymentResponse>
 {
     /// <inheritdoc/>
-    public async Task<PaymentResponse> Handle(PurchasePackageCommand request, CancellationToken cancellationToken)
+    public async ValueTask<PaymentResponse> Handle(PurchasePackageCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

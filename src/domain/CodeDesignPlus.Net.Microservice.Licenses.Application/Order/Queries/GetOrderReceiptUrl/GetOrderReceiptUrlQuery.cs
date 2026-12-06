@@ -8,7 +8,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.Get
 /// una URL persistida o cacheada seria un enlace roto con fecha. La orden guarda la referencia; la firma se
 /// pide en el momento de mostrarla.
 /// </remarks>
-public record GetOrderReceiptUrlQuery(Guid OrderId) : IRequest<string?>;
+public record GetOrderReceiptUrlQuery(Guid OrderId) : IQuery<string?>;
 
 /// <summary>
 /// Validador de <see cref="GetOrderReceiptUrlQuery"/>.

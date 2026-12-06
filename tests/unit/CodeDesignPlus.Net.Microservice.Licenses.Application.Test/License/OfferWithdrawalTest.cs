@@ -69,7 +69,7 @@ public class OfferWithdrawalTest
         var handler = new UpdateLicenseCommandHandler(licenses.Object, orders.Object, user.Object, pubSub.Object, mapper.Object, Mock.Of<ICacheManager>(), Mock.Of<ICurrencyGrpc>());
         var request = new UpdateLicenseCommand(Tailored, "Élite Plus", "Plan", "Plan", [], [], Icon.Create("solar:fire-bold", "#EC4899"), "Terms", [], isActive, false, false, "Suscripción al servicio en la nube Kappali (SaaS)", offeredTo);
 
-        return handler.Handle(request, CancellationToken.None);
+        return handler.Handle(request, CancellationToken.None).AsTask();
     }
 
     private Task Delete()
@@ -77,7 +77,7 @@ public class OfferWithdrawalTest
         var user = new Mock<IUserContext>();
         user.SetupGet(x => x.IdUser).Returns(Guid.NewGuid());
 
-        return new DeleteLicenseCommandHandler(licenses.Object, orders.Object, user.Object, pubSub.Object, Mock.Of<ICacheManager>()).Handle(new DeleteLicenseCommand(Tailored), CancellationToken.None);
+        return new DeleteLicenseCommandHandler(licenses.Object, orders.Object, user.Object, pubSub.Object, Mock.Of<ICacheManager>()).Handle(new DeleteLicenseCommand(Tailored), CancellationToken.None).AsTask();
     }
 
     /// <summary>

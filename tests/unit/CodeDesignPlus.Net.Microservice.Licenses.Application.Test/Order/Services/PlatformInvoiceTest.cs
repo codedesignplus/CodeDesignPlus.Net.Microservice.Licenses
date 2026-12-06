@@ -369,4 +369,26 @@ public class PlatformInvoiceTest
         // Assert
         Assert.Equal("Devolución parcial: 29 de 30 días no prestados del periodo del 10/11/2026 al 09/12/2026, por cambio al plan Élite", description);
     }
+
+    /// <summary>
+    /// Sin una zona reconocible ni en la ciudad ni en el país, la factura no se arma con fechas de UTC: falla con el error
+    /// de la zona de la copropiedad (regla 80, pendings/785).
+    /// </summary>
+    [Fact]
+    public void Invoice_TenantWithoutARecognizableZone_ThrowsTenantTimeZoneNotResolved()
+    {
+        // Arrange
+        var location = TestOrders.BuildTenant().Location;
+        var country = CodeDesignPlus.Net.ValueObjects.Location.Country.Create(location.Country.Id, location.Country.Name, location.Country.Alpha2, location.Country.Alpha3, location.Country.Code, location.Country.PhoneCode, "Not/AZone", location.Country.Currency);
+        var city = CodeDesignPlus.Net.ValueObjects.Location.City.Create(location.City.Id, location.City.Name, "Not/AZone");
+        var tenant = TenantSnapshot.Create(
+            TestOrders.TenantId, "Conjunto Las Acacias", null, TypeDocument.Create("NIT", "Documento"), "901888777-3", "+573001234567", "admin@acacias.com",
+            CodeDesignPlus.Net.ValueObjects.Location.Location.Create(country, location.State, city, location.Locality, location.Neighborhood, location.Address, location.PostalCode));
+
+        // Act
+        var exception = Assert.Throws<CodeDesignPlusException>(() => PlatformInvoice.Invoice(PaidPurchase(tenant: tenant), new Dictionary<Guid, OrderAggregate>(), Options(), null));
+
+        // Assert
+        Assert.Equal(Domain.Errors.TenantTimeZoneNotResolved.Code, exception.Code);
+    }
 }

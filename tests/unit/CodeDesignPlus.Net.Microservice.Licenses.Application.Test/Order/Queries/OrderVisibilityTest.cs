@@ -49,7 +49,7 @@ public class OrderVisibilityTest
         SessionOf(OtherTenant, OtherUser);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => Handler().Handle(new GetOrderByIdQuery(order.Id), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await Handler().Handle(new GetOrderByIdQuery(order.Id), CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.OrderNotFound.GetCode(), exception.Code);
@@ -62,7 +62,7 @@ public class OrderVisibilityTest
         SessionOf(OtherTenant, OtherUser);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => Handler().Handle(new GetOrderByIdQuery(Guid.NewGuid()), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await Handler().Handle(new GetOrderByIdQuery(Guid.NewGuid()), CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.OrderNotFound.GetCode(), exception.Code);
@@ -119,7 +119,7 @@ public class OrderVisibilityTest
         var handler = new GetOrderReceiptUrlQueryHandler(orders.Object, storage.Object, user.Object);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(new GetOrderReceiptUrlQuery(order.Id), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(new GetOrderReceiptUrlQuery(order.Id), CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.OrderNotFound.GetCode(), exception.Code);
@@ -163,7 +163,7 @@ public class OrderVisibilityTest
     public async Task GetAnyOrderReceiptUrl_OrderThatDoesNotExist_AnswersOrderNotFound()
     {
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => new GetAnyOrderReceiptUrlQueryHandler(orders.Object, Mock.Of<IFileStorage>()).Handle(new GetAnyOrderReceiptUrlQuery(Guid.NewGuid()), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await new GetAnyOrderReceiptUrlQueryHandler(orders.Object, Mock.Of<IFileStorage>()).Handle(new GetAnyOrderReceiptUrlQuery(Guid.NewGuid()), CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.OrderNotFound.GetCode(), exception.Code);

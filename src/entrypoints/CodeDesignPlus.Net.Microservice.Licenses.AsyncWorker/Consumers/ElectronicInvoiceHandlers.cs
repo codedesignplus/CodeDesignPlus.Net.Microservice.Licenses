@@ -3,7 +3,7 @@ using CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Commands.Record
 using CodeDesignPlus.Net.Microservice.Licenses.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
-using MediatR;
+using Mediator;
 using StoredFile = CodeDesignPlus.Net.ValueObjects.FileServer.File;
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.AsyncWorker.Consumers;
@@ -17,7 +17,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.AsyncWorker.Consumers;
 public class IssuePurchaseInvoiceHandler(IMediator mediator) : IEventHandler<OrderPaidAndReadyForProvisioningDomainEvent>
 {
     /// <inheritdoc/>
-    public Task HandleAsync(OrderPaidAndReadyForProvisioningDomainEvent data, CancellationToken token) => mediator.Send(new IssueOrderInvoiceCommand(data.AggregateId), token);
+    public Task HandleAsync(OrderPaidAndReadyForProvisioningDomainEvent data, CancellationToken token) => mediator.Send(new IssueOrderInvoiceCommand(data.AggregateId), token).AsTask();
 }
 
 /// <summary>
@@ -28,7 +28,7 @@ public class IssuePurchaseInvoiceHandler(IMediator mediator) : IEventHandler<Ord
 public class IssueRenewalInvoiceHandler(IMediator mediator) : IEventHandler<SubscriptionRenewedDomainEvent>
 {
     /// <inheritdoc/>
-    public Task HandleAsync(SubscriptionRenewedDomainEvent data, CancellationToken token) => mediator.Send(new IssueOrderInvoiceCommand(data.AggregateId), token);
+    public Task HandleAsync(SubscriptionRenewedDomainEvent data, CancellationToken token) => mediator.Send(new IssueOrderInvoiceCommand(data.AggregateId), token).AsTask();
 }
 
 /// <summary>
@@ -40,7 +40,7 @@ public class IssueRenewalInvoiceHandler(IMediator mediator) : IEventHandler<Subs
 public class IssueChangeInvoiceHandler(IMediator mediator) : IEventHandler<SubscriptionChangedDomainEvent>
 {
     /// <inheritdoc/>
-    public Task HandleAsync(SubscriptionChangedDomainEvent data, CancellationToken token) => mediator.Send(new IssueOrderInvoiceCommand(data.AggregateId), token);
+    public Task HandleAsync(SubscriptionChangedDomainEvent data, CancellationToken token) => mediator.Send(new IssueOrderInvoiceCommand(data.AggregateId), token).AsTask();
 }
 
 /// <summary>
@@ -52,7 +52,7 @@ public class IssueChangeInvoiceHandler(IMediator mediator) : IEventHandler<Subsc
 public class IssuePackageInvoiceHandler(IMediator mediator) : IEventHandler<SubscriptionPackagesPurchasedDomainEvent>
 {
     /// <inheritdoc/>
-    public Task HandleAsync(SubscriptionPackagesPurchasedDomainEvent data, CancellationToken token) => mediator.Send(new IssueOrderInvoiceCommand(data.AggregateId), token);
+    public Task HandleAsync(SubscriptionPackagesPurchasedDomainEvent data, CancellationToken token) => mediator.Send(new IssueOrderInvoiceCommand(data.AggregateId), token).AsTask();
 }
 
 /// <summary>
@@ -65,7 +65,7 @@ public class ElectronicDocumentValidatedHandler(IMediator mediator) : IEventHand
 {
     /// <inheritdoc/>
     public Task HandleAsync(ElectronicDocumentValidatedDomainEvent data, CancellationToken token) =>
-        mediator.Send(new RecordElectronicDocumentValidatedCommand(data.AggregateId, data.Reference, data.Prefix, data.Consecutive, data.Cufe, data.IssueDate, data.ValidatedAt, Attachments.Of(data.Xml), Attachments.Of(data.Pdf), Attachments.Of(data.AttachedDocument)), token);
+        mediator.Send(new RecordElectronicDocumentValidatedCommand(data.AggregateId, data.Reference, data.Prefix, data.Consecutive, data.Cufe, data.IssueDate, data.ValidatedAt, Attachments.Of(data.Xml), Attachments.Of(data.Pdf), Attachments.Of(data.AttachedDocument)), token).AsTask();
 }
 
 /// <summary>
@@ -82,7 +82,7 @@ public class ElectronicDocumentFilesKeptHandler(IMediator mediator) : IEventHand
         var xml = Attachments.Of(data.Xml);
 
         // Without the XML there is nothing to keep: ms-electronicinvoicing only announces it with the XML.
-        return xml is null ? Task.CompletedTask : mediator.Send(new RecordElectronicDocumentFilesCommand(data.AggregateId, data.Reference, xml, Attachments.Of(data.AttachedDocument), Attachments.Of(data.Pdf), data.OccurredAt), token);
+        return xml is null ? Task.CompletedTask : mediator.Send(new RecordElectronicDocumentFilesCommand(data.AggregateId, data.Reference, xml, Attachments.Of(data.AttachedDocument), Attachments.Of(data.Pdf), data.OccurredAt), token).AsTask();
     }
 }
 
@@ -114,6 +114,6 @@ public class ElectronicDocumentRejectedHandler(IMediator mediator) : IEventHandl
     {
         var rejection = data.Rejection;
 
-        return mediator.Send(new RecordElectronicDocumentRejectedCommand(data.AggregateId, data.Reference, data.Prefix, data.Consecutive, rejection?.Origin == ElectronicDocumentRejection.TaxAuthority, rejection?.Reasons ?? [], rejection?.At ?? data.OccurredAt, data.EventId), token);
+        return mediator.Send(new RecordElectronicDocumentRejectedCommand(data.AggregateId, data.Reference, data.Prefix, data.Consecutive, rejection?.Origin == ElectronicDocumentRejection.TaxAuthority, rejection?.Reasons ?? [], rejection?.At ?? data.OccurredAt, data.EventId), token).AsTask();
     }
 }

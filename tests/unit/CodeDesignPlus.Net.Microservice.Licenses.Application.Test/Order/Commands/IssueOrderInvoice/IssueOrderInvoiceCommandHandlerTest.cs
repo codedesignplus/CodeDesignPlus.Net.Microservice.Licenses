@@ -227,7 +227,7 @@ public class IssueOrderInvoiceCommandHandlerTest
         Stored(previous, order);
 
         // Act
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Handler().Handle(new IssueOrderInvoiceCommand(order.Id), CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await Handler().Handle(new IssueOrderInvoiceCommand(order.Id), CancellationToken.None));
 
         // Assert
         Assert.Empty(calls);
@@ -246,7 +246,7 @@ public class IssueOrderInvoiceCommandHandlerTest
         invoicing.Setup(x => x.IssueDocumentAsync(It.IsAny<IssueDocumentRequest>(), It.IsAny<CancellationToken>())).ThrowsAsync(new Grpc.Core.RpcException(new Grpc.Core.Status(Grpc.Core.StatusCode.Unavailable, "down")));
 
         // Act & Assert
-        await Assert.ThrowsAsync<Grpc.Core.RpcException>(() => Handler().Handle(new IssueOrderInvoiceCommand(order.Id), CancellationToken.None));
+        await Assert.ThrowsAsync<Grpc.Core.RpcException>(async () => await Handler().Handle(new IssueOrderInvoiceCommand(order.Id), CancellationToken.None));
     }
 
     /// <summary>

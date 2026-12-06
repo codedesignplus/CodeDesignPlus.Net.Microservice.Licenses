@@ -13,7 +13,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Commands.Up
 /// <param name="PaymentMethodType">Con qué pagó el comprador, como lo nombra la pasarela (pendings/661).</param>
 /// <param name="CardType">Si la tarjeta fue de crédito o de débito, como lo dijo la pasarela (pendings/661).</param>
 [DtoGenerator]
-public record UpdateStateOrderCommand(Guid ReferenceId, Domain.Enums.PaymentStatus PaymentStatus, Domain.Enums.PaymentFailureReason? FailureReason = null, string? ProviderMessage = null, string? PaymentMethodType = null, string? CardType = null) : IRequest;
+public record UpdateStateOrderCommand(Guid ReferenceId, Domain.Enums.PaymentStatus PaymentStatus, Domain.Enums.PaymentFailureReason? FailureReason = null, string? ProviderMessage = null, string? PaymentMethodType = null, string? CardType = null) : ICommand;
 
 public class Validator : AbstractValidator<UpdateStateOrderCommand>
 {

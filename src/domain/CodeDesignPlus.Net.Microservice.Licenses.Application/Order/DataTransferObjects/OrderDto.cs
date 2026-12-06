@@ -4,101 +4,146 @@ using CodeDesignPlus.Net.ValueObjects.User;
 
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.DataTransferObjects;
 
+/// <summary>
+/// An order: the purchase, renewal or change of a license, or the purchase of an add-on package, with its payment and the setup of the residential complex. Amounts are in minor units of the currency.
+/// </summary>
 public class OrderDto : IDtoBase
 {
+    /// <summary>
+    /// The identifier of the order.
+    /// </summary>
+    /// <example>c4f2a8e1-7b3d-4a9c-8e5f-2b6d1a0c9e73</example>
     public required Guid Id { get; set; }
+    /// <summary>
+    /// The identifier of its payment.
+    /// </summary>
+    /// <example>8e1b5c3a-9d2f-4a7e-b6c0-3f4a2d1e5b98</example>
     public Guid PaymentId { get; set; }
+    /// <summary>
+    /// Who bought.
+    /// </summary>
     public Buyer Buyer { get; set; } = null!;
+    /// <summary>
+    /// The license as it was when the order was made: its price does not change if the catalog does.
+    /// </summary>
     public Domain.ValueObjects.License License { get; set; } = null!;
+    /// <summary>
+    /// The residential complex of the order.
+    /// </summary>
     public Tenant TenantDetail { get; set; } = null!;
+    /// <summary>
+    /// The status of the payment.
+    /// </summary>
+    /// <example>Succeeded</example>
     public PaymentStatus PaymentStatus { get; set; }
+    /// <summary>
+    /// The status of the setup of the residential complex after the payment.
+    /// </summary>
+    /// <example>Completed</example>
     public ProvisioningStatus ProvisioningStatus { get; set; }
+    /// <summary>
+    /// The steps of the setup, with their status.
+    /// </summary>
     public List<Domain.ValueObjects.ProvisioningStep> ProvisioningHistory { get; set; } = [];
 
     /// <summary>
-    /// La referencia en ms-filestorage del recibo de compra, si ya se genero.
+    /// The stored purchase receipt, once it exists. To download it, ask for a signed link with <c>GET /api/Order/{id}/receipt-url</c>.
     /// </summary>
-    /// <remarks>
-    /// Es la referencia, no la URL: quien lo muestre pide una firma nueva, porque la de ms-filestorage
-    /// caduca a los 7 dias.
-    /// </remarks>
     public Domain.ValueObjects.FileAttachment? Receipt { get; set; }
+    /// <summary>
+    /// When the order was made.
+    /// </summary>
+    /// <example>2026-11-20T14:05:12Z</example>
     public Instant CreatedAt { get; set; }
+    /// <summary>
+    /// Whether the order is active.
+    /// </summary>
+    /// <example>true</example>
     public bool IsActive { get; set; }
 
     /// <summary>
-    /// Para qué es: la compra, una renovación o un cambio de licencia (pendings/735, 738).
+    /// What the order is for: <c>Purchase</c>, <c>Renewal</c>, <c>Change</c> or <c>Package</c>.
     /// </summary>
+    /// <example>Purchase</example>
     public OrderType Type { get; set; }
 
     /// <summary>
-    /// El periodo que paga; nulo mientras no se pague.
+    /// The start of the period the order pays; null until it is paid.
     /// </summary>
+    /// <example>2026-11-20T14:07:40Z</example>
     public Instant? PeriodStart { get; set; }
 
     /// <summary>
-    /// El fin del periodo que paga; nulo mientras no se pague.
+    /// The end of the period the order pays; null until it is paid.
     /// </summary>
+    /// <example>2027-11-20T14:07:40Z</example>
     public Instant? PeriodEnd { get; set; }
 
     /// <summary>
-    /// En un cambio, el crédito por lo no prestado de la licencia anterior con su IVA, en unidades mínimas.
+    /// In a change of license, the credit for the part of the previous license not yet used, tax included.
     /// </summary>
+    /// <example>0</example>
     public long ProrationCredit { get; set; }
 
     /// <summary>
-    /// El IVA de ese crédito, en unidades mínimas (pendings/738).
+    /// The tax included in <c>prorationCredit</c>.
     /// </summary>
+    /// <example>0</example>
     public long ProrationCreditTax { get; set; }
 
     /// <summary>
-    /// El saldo a favor aplicado, en unidades mínimas.
+    /// The credit balance of the residential complex applied to the order.
     /// </summary>
+    /// <example>0</example>
     public long CreditBalanceApplied { get; set; }
 
     /// <summary>
-    /// Lo que cobró o cobra la pasarela, en unidades mínimas.
+    /// What the payment gateway charges.
     /// </summary>
+    /// <example>357000000</example>
     public long AmountDue { get; set; }
 
     /// <summary>
-    /// La orden que reemplazó a esta antes de pagarse, si alguna.
+    /// The order that replaced this one before it was paid, if any.
     /// </summary>
     public Guid? SupersededBy { get; set; }
 
     /// <summary>
-    /// La versión de los términos del servicio que aceptó quien pidió la orden (pendings/662).
+    /// The version of the terms of service accepted by whoever made the order.
     /// </summary>
+    /// <example>2026-11-02</example>
     public string? AcceptedTermsVersion { get; set; }
 
     /// <summary>
-    /// Por qué no se aprobó el pago (número de <see cref="PaymentFailureReason"/>); nulo si se aprobó o aún no hay
-    /// resultado (pendings/738).
+    /// Why the payment was not approved; null when it was approved or there is no outcome yet.
     /// </summary>
     public PaymentFailureReason? FailureReason { get; set; }
 
     /// <summary>
-    /// Lo que dijo el banco o la pasarela al no aprobar el pago, tal como lo dijo.
+    /// What the bank or the gateway said when it did not approve the payment, as it said it.
     /// </summary>
     public string? Error { get; set; }
 
     /// <summary>
-    /// Los paquetes de la orden (pendings/739).
+    /// The add-on packages of the order.
     /// </summary>
     public List<Package.DataTransferObjects.PackageLineDto> Packages { get; set; } = [];
 
     /// <summary>
-    /// La base de la orden: licencia más paquetes, en unidades mínimas.
+    /// The price of the order before tax: the license plus the packages.
     /// </summary>
+    /// <example>300000000</example>
     public long SubTotal { get; set; }
 
     /// <summary>
-    /// El impuesto de la orden, en unidades mínimas.
+    /// The tax of the order.
     /// </summary>
+    /// <example>57000000</example>
     public long Tax { get; set; }
 
     /// <summary>
-    /// El precio completo de la orden con impuestos, en unidades mínimas. En una orden de paquete la licencia va en cero.
+    /// The full price of the order, tax included. In a package order the license counts as zero.
     /// </summary>
+    /// <example>357000000</example>
     public long Total { get; set; }
 }

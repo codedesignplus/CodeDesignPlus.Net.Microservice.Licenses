@@ -59,7 +59,7 @@ public class PayOrderCommandHandlerTest
             .Setup(r => r.FindAsync<LicenseAggregate>(license.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(license);
 
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.LicenseIsNotActive.GetCode(), exception.Code);
         Assert.Equal(Layer.Application, exception.Layer);
@@ -94,7 +94,7 @@ public class PayOrderCommandHandlerTest
         var order = StoredOrder(Guid.NewGuid(), null);
         userMock.SetupGet(u => u.IdUser).Returns(Guid.NewGuid());
 
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(new PayOrderCommand(order.Id, null!, null!, null!, "2026-11-02"), CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(new PayOrderCommand(order.Id, null!, null!, null!, "2026-11-02"), CancellationToken.None));
 
         Assert.Equal(Errors.OrderAlreadyExists.GetCode(), exception.Code);
         paymentGrpcMock.VerifyNoOtherCalls();

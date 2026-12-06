@@ -7,4 +7,4 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.Get
 /// (pendings/735).
 /// </summary>
 /// <param name="Id">La orden.</param>
-public record GetAnyOrderByIdQuery(Guid Id) : IRequest<OrderDto>;
+public record GetAnyOrderByIdQuery(Guid Id) : IQuery<OrderDto>;

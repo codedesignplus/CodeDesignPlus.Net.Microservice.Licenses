@@ -11,9 +11,9 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Queries.Get
 /// renovaciones pagadas por adelantado (pendings/735). Antes salía de la última orden, con un fin calculado desde su
 /// creación.
 /// </remarks>
-public class GetTenantLicenseQueryHandler(IOrderRepository repository) : IRequestHandler<GetTenantLicenseQuery, LicenseTenant>
+public class GetTenantLicenseQueryHandler(IOrderRepository repository) : IQueryHandler<GetTenantLicenseQuery, LicenseTenant>
 {
-    public async Task<LicenseTenant> Handle(GetTenantLicenseQuery request, CancellationToken cancellationToken)
+    public async ValueTask<LicenseTenant> Handle(GetTenantLicenseQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
         ApplicationGuard.GuidIsEmpty(request.TenantId, Errors.TenantIdIsRequired);

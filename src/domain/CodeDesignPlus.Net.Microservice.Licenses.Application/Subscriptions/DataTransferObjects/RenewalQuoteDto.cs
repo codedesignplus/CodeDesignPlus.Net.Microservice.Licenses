@@ -4,47 +4,53 @@ using CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums;
 namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Subscriptions.DataTransferObjects;
 
 /// <summary>
-/// Cuánto cuesta renovar la licencia con sus paquetes (pendings/735, 739). Importes en unidades mínimas.
+/// What renewing the license with its add-on packages costs. Amounts are in minor units of <c>currency</c>.
 /// </summary>
 public class RenewalQuoteDto
 {
     /// <summary>
-    /// La moneda.
+    /// The ISO 4217 currency of the amounts.
     /// </summary>
+    /// <example>COP</example>
     public string Currency { get; set; } = string.Empty;
 
     /// <summary>
-    /// La periodicidad de la licencia.
+    /// How often the license is billed.
     /// </summary>
+    /// <example>Annually</example>
     public BillingType BillingType { get; set; }
 
     /// <summary>
-    /// El precio vigente de la licencia.
+    /// The current price of the license.
     /// </summary>
     public PackagePriceDto License { get; set; } = new();
 
     /// <summary>
-    /// Los paquetes que se renuevan.
+    /// The add-on packages renewed.
     /// </summary>
     public List<PackageQuoteDto> Packages { get; set; } = [];
 
     /// <summary>
-    /// El precio completo: licencia más paquetes.
+    /// The full price: the license plus the packages, tax included.
     /// </summary>
+    /// <example>593810000</example>
     public long Total { get; set; }
 
     /// <summary>
-    /// El saldo a favor que se aplica.
+    /// The credit balance applied.
     /// </summary>
+    /// <example>0</example>
     public long CreditBalanceApplied { get; set; }
 
     /// <summary>
-    /// Lo que cobra la pasarela.
+    /// What the payment gateway charges.
     /// </summary>
+    /// <example>593810000</example>
     public long AmountDue { get; set; }
 
     /// <summary>
-    /// El saldo a favor que queda.
+    /// The credit balance left afterwards.
     /// </summary>
+    /// <example>0</example>
     public long RemainingCreditBalance { get; set; }
 }

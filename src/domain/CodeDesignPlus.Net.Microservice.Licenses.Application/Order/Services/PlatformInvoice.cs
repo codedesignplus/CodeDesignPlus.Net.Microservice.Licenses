@@ -1,6 +1,7 @@
 using System.Globalization;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Options;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums;
+using CodeDesignPlus.Net.Microservice.Licenses.Domain.ServiceDomain;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
 using NodaTime.Text;
 using EI = CodeDesignPlus.Net.gRpc.Clients.Services.ElectronicInvoicing;
@@ -194,7 +195,7 @@ public static class PlatformInvoice
         ArgumentNullException.ThrowIfNull(order);
 
         var paidAt = order.PaidAt ?? order.UpdatedAt ?? order.CreatedAt;
-        var zone = ZoneOf(order.TenantDetail);
+        var zone = SubscriptionTimeline.ZoneOf(order.TenantDetail);
         var billing = order.ToBilling(paidAt);
         var currency = order.Total.Currency;
         var paidOn = paidAt.InZone(zone).Date;
@@ -248,7 +249,7 @@ public static class PlatformInvoice
         ArgumentNullException.ThrowIfNull(corrected);
         ArgumentNullException.ThrowIfNull(correctedInvoice);
 
-        var zone = ZoneOf(order.TenantDetail);
+        var zone = SubscriptionTimeline.ZoneOf(order.TenantDetail);
         var periods = CreditedPeriodsOf(order, corrected.Id);
 
         var content = new EI.DocumentContent
@@ -387,10 +388,6 @@ public static class PlatformInvoice
 
         return (clean, null);
     }
-
-    private static DateTimeZone ZoneOf(Tenant tenant) => DateTimeZoneProviders.Tzdb.GetZoneOrNull(tenant.Location?.City?.Timezone ?? string.Empty)
-        ?? DateTimeZoneProviders.Tzdb.GetZoneOrNull(tenant.Location?.Country?.Timezone ?? string.Empty)
-        ?? throw new InvalidOperationException($"The tenant {tenant.Id} has no time zone in its city nor in its country: the dates of its invoice cannot be written.");
 
     private static string DateOf(LocalDate date) => LocalDatePattern.Iso.Format(date);
 

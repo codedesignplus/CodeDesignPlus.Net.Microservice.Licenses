@@ -146,6 +146,7 @@
     "281": "This document type is written with a hyphen and a check digit. If {0} is the number without the digit, write it like this: {0}-{1}.",
     "282": "The check digit does not match: the one for {0} is {1}, not {2}. Write it like this: {0}-{1}.",
     "283": "This document type is written with digits only, followed by a hyphen and the check digit, with no dots or spaces.",
-    "284": "This document type is written with a hyphen and a check digit. If {0} already includes the digit, write it like this: {1}-{2}. If it does not, like this: {0}-{3}."
+    "284": "This document type is written with a hyphen and a check digit. If {0} already includes the digit, write it like this: {1}-{2}. If it does not, like this: {0}-{3}.",
+    "293": "The time zone of the property could not be resolved: neither its city nor its country has a recognized one. Review its location."
   }
 }

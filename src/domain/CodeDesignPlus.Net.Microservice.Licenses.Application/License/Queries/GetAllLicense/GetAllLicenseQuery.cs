@@ -11,5 +11,5 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.License.Queries.G
 /// <c>true</c> en el catálogo público (landing y checkout): solo las que se ven en la landing, nunca las privadas
 /// (pendings/464). <c>false</c> en la vista de plataforma, que ve todas.
 /// </param>
-public record GetAllLicenseQuery(C.Criteria Criteria, bool ForSaleOnly) : IRequest<Pagination<LicenseDto>>;
+public record GetAllLicenseQuery(C.Criteria Criteria, bool ForSaleOnly) : IQuery<Pagination<LicenseDto>>;
 

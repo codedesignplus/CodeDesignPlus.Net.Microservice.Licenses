@@ -5,7 +5,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Commands.Is
 /// invoices whose unused period it credits, and then its own invoice.
 /// </summary>
 /// <param name="OrderId">The paid order.</param>
-public record IssueOrderInvoiceCommand(Guid OrderId) : IRequest;
+public record IssueOrderInvoiceCommand(Guid OrderId) : ICommand;
 
 /// <summary>
 /// Validates <see cref="IssueOrderInvoiceCommand"/>.

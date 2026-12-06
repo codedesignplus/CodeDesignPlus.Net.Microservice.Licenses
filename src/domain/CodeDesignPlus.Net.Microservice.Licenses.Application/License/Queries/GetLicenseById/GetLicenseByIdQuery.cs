@@ -9,7 +9,7 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Application.License.Queries.G
 /// <param name="ForSaleOnly">
 /// <c>true</c> en el catálogo público: una licencia privada responde como no encontrada (pendings/464).
 /// </param>
-public record GetLicenseByIdQuery(Guid Id, bool ForSaleOnly) : IRequest<LicenseDto>;
+public record GetLicenseByIdQuery(Guid Id, bool ForSaleOnly) : IQuery<LicenseDto>;
 
 public class Validator : AbstractValidator<GetLicenseByIdQuery>
 {
