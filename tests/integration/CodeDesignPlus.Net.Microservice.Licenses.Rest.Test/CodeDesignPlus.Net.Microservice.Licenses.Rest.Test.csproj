@@ -11,7 +11,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="CodeDesignPlus.Net.xUnit.Microservice" Version="10.0.0-beta.228" />
+    <PackageReference Include="CodeDesignPlus.Net.xUnit.Microservice" Version="10.0.0-beta.238" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
     <PackageReference Include="Ductus.FluentDocker.XUnit" Version="2.85.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
