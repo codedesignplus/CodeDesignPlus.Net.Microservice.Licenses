@@ -34,8 +34,9 @@ public interface IPurchaseEmails
 
     /// <summary>
     /// Sends what is due of an order whose email waits for its invoice: the receipt with the invoice once it is validated
-    /// with its files, the receipt alone when the invoice was rejected or the wait is over, and the invoice alone when it
-    /// arrives after the receipt. Nothing else, and never twice.
+    /// with its files, the receipt alone (saying the invoice follows) when the invoice was rejected, waits for a person, its
+    /// files stalled or the wait is over, and the invoice alone when it arrives after the receipt, also in an order that did
+    /// not wait for it because it was paid before the wait existed. Nothing else, and never twice.
     /// </summary>
     /// <param name="orderId">The order.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -60,8 +61,9 @@ public sealed record PurchaseEmailDue(bool Receipt, bool Invoice)
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Only an order that waits for its invoice is decided here: one that does not wait sent its email when the payment was
-    /// approved, and one paid before the wait existed has no mark of its email (its receipt went out already).
+    /// An order with its receipt that does not wait for its invoice sent the receipt when the payment was approved: so did
+    /// one paid before the wait existed, which has no mark of its email, and one invoiced again afterwards. Only its invoice
+    /// can be due, alone, once it arrives (pendings/661).
     /// </para>
     /// <para>
     /// The email waits for the invoice, not for a credit note: in a license change the note goes first and the invoice
@@ -75,22 +77,24 @@ public sealed record PurchaseEmailDue(bool Receipt, bool Invoice)
     {
         ArgumentNullException.ThrowIfNull(order);
 
-        if (order.ReceiptEmailWaitsUntil is not { } waitsUntil || order.Receipt is null)
+        // The receipt and the wait are written together: without the receipt the payment is still being recorded.
+        if (order.Receipt is null)
         {
             return Nothing;
         }
 
         var invoiceReady = order.Invoice?.CanBeDelivered == true;
 
-        if (order.ReceiptEmailSentAt is null)
+        if (order.ReceiptEmailWaitsUntil is { } waitsUntil && order.ReceiptEmailSentAt is null)
         {
             if (invoiceReady)
             {
                 return new PurchaseEmailDue(true, true);
             }
 
-            // A rejected invoice may take days to be corrected: the receipt does not wait for it.
-            return order.Invoice?.State == ElectronicDocumentState.Rejected || now >= waitsUntil ? new PurchaseEmailDue(true, false) : Nothing;
+            // A rejected invoice may take days to be corrected, one waiting for a person or one whose files
+            // ms-electronicinvoicing gave up keeping waits for someone: the receipt does not wait for them.
+            return order.Invoice?.IsHeld == true || now >= waitsUntil ? new PurchaseEmailDue(true, false) : Nothing;
         }
 
         return invoiceReady && order.InvoiceEmailSentAt is null ? new PurchaseEmailDue(false, true) : Nothing;
@@ -253,7 +257,10 @@ public sealed class PurchaseEmails(IOrderRepository orders, IPubSub pubsub, ICur
             _ => ("PurchaseConfirmation", ReceiptEmailVariables.Build(order, currency))
         };
 
-        variables[ElectronicInvoiceText.NoteVariable] = invoice is null ? string.Empty : ElectronicInvoiceText.AttachedNote(invoice.Number);
+        // An order that waited for its invoice and goes without it is invoiced all the same: its invoice follows apart.
+        variables[ElectronicInvoiceText.NoteVariable] = invoice is not null
+            ? ElectronicInvoiceText.AttachedNote(invoice.Number)
+            : order.ReceiptEmailWaitsUntil is null ? string.Empty : ElectronicInvoiceText.FollowsNote;
 
         List<FileAttachment> attachments = [order.Receipt!, .. invoice?.Files ?? []];
 

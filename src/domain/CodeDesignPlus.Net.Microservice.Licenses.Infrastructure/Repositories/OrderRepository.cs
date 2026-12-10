@@ -283,8 +283,9 @@ public class OrderRepository(IServiceProvider serviceProvider, IOptions<MongoOpt
     }
 
     /// <summary>
-    /// How the separate email of the invoice is reserved: only after the email of the receipt and while the invoice has not
-    /// been sent.
+    /// How the separate email of the invoice is reserved: only after the email of the receipt, or in an order whose receipt
+    /// did not wait for the invoice (it went when the payment was approved, also before the wait existed, without a mark),
+    /// and while the invoice has not been sent.
     /// </summary>
     /// <param name="orderId">The order.</param>
     /// <param name="sentAt">When it is sent.</param>
@@ -292,7 +293,7 @@ public class OrderRepository(IServiceProvider serviceProvider, IOptions<MongoOpt
     public static (FilterDefinition<OrderAggregate> Filter, UpdateDefinition<OrderAggregate> Update) ClaimInvoiceEmailWrite(Guid orderId, Instant sentAt)
     {
         var builder = Builders<OrderAggregate>.Filter;
-        var filter = builder.And(builder.Eq(x => x.Id, orderId), builder.Ne(x => x.ReceiptEmailSentAt, null), builder.Eq(x => x.InvoiceEmailSentAt, null));
+        var filter = builder.And(builder.Eq(x => x.Id, orderId), builder.Or(builder.Ne(x => x.ReceiptEmailSentAt, null), builder.Eq(x => x.ReceiptEmailWaitsUntil, null)), builder.Eq(x => x.InvoiceEmailSentAt, null));
 
         return (filter, Builders<OrderAggregate>.Update.Set(x => x.InvoiceEmailSentAt, sentAt));
     }

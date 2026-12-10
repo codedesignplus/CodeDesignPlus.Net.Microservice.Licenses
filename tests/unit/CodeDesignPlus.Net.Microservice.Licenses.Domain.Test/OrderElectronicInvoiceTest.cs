@@ -235,4 +235,87 @@ public class OrderElectronicInvoiceTest
             (attached.Id, (Instant?)(Now + Duration.FromMinutes(30)), (Instant?)Now, (Instant?)Now, (Instant?)null, (Instant?)null),
             (read.Invoice!.AttachedDocument!.Id, read.ReceiptEmailWaitsUntil, read.ReceiptEmailSentAt, read.InvoiceEmailSentAt, before.ReceiptEmailWaitsUntil, before.ReceiptEmailSentAt));
     }
+
+    /// <summary>
+    /// The stall of the files is kept on the validated document and stored; a document stored before it reads it as absent
+    /// (rule 31).
+    /// </summary>
+    [Fact]
+    public void Deserialize_InvoiceWithItsFilesStalled_ReadsItBack()
+    {
+        // Arrange
+        var order = OrdenDePrueba.Nueva();
+
+        order.SetPaymentStatus(PaymentStatus.Succeeded, OrdenDePrueba.BuyerId);
+        order.RequestElectronicDocuments(Invoice(order.Id).Validate("SETP", 990000001, "cufe-1", null, Now, null, null).StallFiles(Now + Duration.FromHours(1)), []);
+
+        var document = order.ToBsonDocument();
+        var old = order.ToBsonDocument();
+
+        old["Invoice"].AsBsonDocument.Remove("FilesStalledAt");
+
+        // Act
+        var read = BsonSerializer.Deserialize<OrderAggregate>(document);
+        var before = BsonSerializer.Deserialize<OrderAggregate>(old);
+
+        // Assert
+        Assert.Equal(((Instant?)(Now + Duration.FromHours(1)), true, (Instant?)null, false), (read.Invoice!.FilesStalledAt, read.Invoice.IsHeld, before.Invoice!.FilesStalledAt, before.Invoice.IsHeld));
+    }
+
+    [Fact]
+    public void StallFiles_DocumentNotValidated_IsRefused()
+    {
+        // Act
+        var exception = Assert.Throws<CodeDesignPlusException>(() => Invoice(Guid.NewGuid()).StallFiles(Now));
+
+        // Assert
+        Assert.Equal(Errors.OnlyAValidatedDocumentKeepsFiles.GetCode(), exception.Code);
+    }
+
+    /// <summary>
+    /// A stall that arrives after the XML was kept is older than the files: the document does not change.
+    /// </summary>
+    [Fact]
+    public void StallFiles_XmlAlreadyKept_ChangesNothing()
+    {
+        // Arrange
+        var xml = new FileAttachment(Guid.NewGuid(), "SETP990000001.xml", "platform-electronic-documents");
+        var validated = Invoice(Guid.NewGuid()).Validate("SETP", 990000001, "cufe-1", null, Now, xml, null);
+
+        // Act
+        var stalled = validated.StallFiles(Now + Duration.FromHours(1));
+
+        // Assert
+        Assert.Equal((validated, (Instant?)null, false), (stalled, stalled.FilesStalledAt, stalled.IsHeld));
+    }
+
+    /// <summary>
+    /// The files kept after a retry end the stall: the invoice can be delivered again.
+    /// </summary>
+    [Fact]
+    public void KeepFiles_AfterTheStall_EndsIt()
+    {
+        // Arrange
+        var file = new FileAttachment(Guid.NewGuid(), "SETP990000001.xml", "platform-electronic-documents");
+        var stalled = Invoice(Guid.NewGuid()).Validate("SETP", 990000001, "cufe-1", null, Now, null, null).StallFiles(Now);
+
+        // Act
+        var kept = stalled.KeepFiles(file, file, file, Now + Duration.FromHours(2));
+
+        // Assert
+        Assert.Equal((true, (Instant?)null, false, true), (stalled.IsHeld, kept.FilesStalledAt, kept.IsHeld, kept.CanBeDelivered));
+    }
+
+    [Theory]
+    [InlineData(ElectronicDocumentState.Rejected, true)]
+    [InlineData(ElectronicDocumentState.NeedsReview, true)]
+    [InlineData(ElectronicDocumentState.Requested, false)]
+    public void IsHeld_ByState_OnlyWhatWaitsForAPerson(ElectronicDocumentState state, bool held)
+    {
+        // Act
+        var document = Invoice(Guid.NewGuid()) with { State = state };
+
+        // Assert
+        Assert.Equal(held, document.IsHeld);
+    }
 }

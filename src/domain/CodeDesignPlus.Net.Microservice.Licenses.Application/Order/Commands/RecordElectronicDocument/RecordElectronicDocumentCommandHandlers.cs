@@ -185,3 +185,76 @@ public class RecordElectronicDocumentRejectedCommandHandler(IOrderRepository ord
         return Unit.Value;
     }
 }
+
+/// <summary>
+/// Keeps on the order that ms-electronicinvoicing gave up keeping the files of its validated document, sends the email of the
+/// purchase that waited for the invoice with the receipt alone, and tells the platform administrator to retry the document
+/// (pendings/661, rule 55). When the files are kept after the retry, the invoice goes in its own email.
+/// </summary>
+/// <param name="orders">The repository of orders.</param>
+/// <param name="inbox">The inbox.</param>
+/// <param name="purchaseEmails">The email of the purchase.</param>
+/// <param name="options">How the platform invoices.</param>
+/// <param name="notices">To whom the platform notices go.</param>
+/// <param name="logger">The logger.</param>
+/// <remarks>
+/// The invoice is not sent with what was kept: without its XML it is not an electronic invoice the buyer can receive.
+/// </remarks>
+public class RecordElectronicDocumentFilesStalledCommandHandler(IOrderRepository orders, IInboxGrpc inbox, IPurchaseEmails purchaseEmails, IOptions<PlatformInvoicingOptions> options, IOptions<PlatformNoticeOptions> notices, ILogger<RecordElectronicDocumentFilesStalledCommandHandler> logger) : ICommandHandler<RecordElectronicDocumentFilesStalledCommand>
+{
+    /// <inheritdoc/>
+    public async ValueTask<Unit> Handle(RecordElectronicDocumentFilesStalledCommand request, CancellationToken cancellationToken)
+    {
+        ApplicationGuard.IsNull(request, Errors.InvalidRequest);
+
+        var found = await OrderDocuments.FindAsync(orders, options.Value, request.DocumentId, request.Reference, logger, cancellationToken);
+
+        if (found is not { } match)
+        {
+            return Unit.Value;
+        }
+
+        if (match.Document.State != Domain.Enums.ElectronicDocumentState.Validated)
+        {
+            // It is announced after the validation, and the bus may deliver it first: retry the message.
+            throw new InvalidOperationException($"The electronic document {request.DocumentId} of order {match.Order.Id} is not validated yet: its stalled files wait for it.");
+        }
+
+        var stalled = match.Document.StallFiles(request.StalledAt);
+
+        // The files were kept after a retry that the bus delivered first: nothing is missing and nobody is told.
+        if (stalled.FilesStalledAt is null)
+        {
+            logger.LogInformation("The files of electronic document {DocumentId} of order {OrderId} are already kept: their stall is old news.", request.DocumentId, match.Order.Id);
+
+            return Unit.Value;
+        }
+
+        if (await orders.RecordElectronicDocumentFilesAsync(match.Order.Id, stalled, cancellationToken))
+        {
+            logger.LogWarning("The files of electronic document {Number} ({DocumentId}) of order {OrderId} could not be kept after {Attempts} attempts.", stalled.Number, stalled.DocumentId, match.Order.Id, request.Attempts);
+        }
+
+        if (stalled.CorrectedOrderId is null)
+        {
+            await purchaseEmails.SendDueAsync(match.Order.Id, cancellationToken);
+        }
+
+        var role = notices.Value.PlatformAdministratorRole;
+
+        // Without the role the notice would reach nobody: fail so the message is retried and it shows in the log.
+        if (role == Guid.Empty)
+        {
+            throw new InvalidOperationException($"'{PlatformNoticeOptions.Section}:{nameof(PlatformNoticeOptions.PlatformAdministratorRole)}' is not configured: the stalled files of document {stalled.DocumentId} of order {match.Order.Id} cannot be notified.");
+        }
+
+        var order = match.Order;
+        var isCreditNote = stalled.CorrectedOrderId is not null;
+        var payload = new { orderId = order.Id, documentId = stalled.DocumentId, tenantId = order.TenantDetail.Id, tenantName = order.TenantDetail.Name, number = stalled.Number, attempts = request.Attempts, stalledAt = request.StalledAt };
+
+        // The same kind as a rejection: an invoice of an order to look at, on the screen of the order.
+        await inbox.NotifyRolesAsync([role.ToString()], PlatformNotificationKinds.LicenseInvoiceRejected, ElectronicInvoiceText.FilesStalledTitle, ElectronicInvoiceText.FilesStalled(order.TenantDetail.Name, isCreditNote, stalled.Number, request.Attempts), OrderNotAppliedText.Module, order.Id.ToString(), payload, Guid.Empty, Guid.Empty, request.StalledAt.ToDateTimeOffset(), NotificationIds.For(request.EventId, PlatformNotificationKinds.LicenseInvoiceRejected), cancellationToken);
+
+        return Unit.Value;
+    }
+}

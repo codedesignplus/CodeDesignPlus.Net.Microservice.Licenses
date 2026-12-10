@@ -128,16 +128,114 @@ public class PurchaseEmailsTest
         Assert.Null(until);
     }
 
+    /// <summary>
+    /// An order paid before the wait existed, and invoiced again afterwards, sent its receipt when the payment was approved:
+    /// its invoice goes alone when it arrives.
+    /// </summary>
     [Fact]
-    public void Due_OrderThatDoesNotWait_IsNothingEvenWithItsInvoice()
+    public void Due_OrderThatDidNotWaitWithItsInvoiceValidated_IsTheInvoiceAlone()
     {
-        // Arrange: paid before the wait existed, its receipt already went out when the payment was approved.
+        // Arrange
         var order = Stored(waits: false);
 
         order.RequestElectronicDocuments(Validated(order), []);
 
         // Act
         var due = PurchaseEmailDue.Of(order, WaitsUntil + Duration.FromHours(1));
+
+        // Assert
+        Assert.Equal(new PurchaseEmailDue(false, true), due);
+    }
+
+    [Fact]
+    public void Due_OrderThatDidNotWaitWithItsInvoiceNotValidated_IsNothing()
+    {
+        // Act
+        var due = PurchaseEmailDue.Of(Stored(waits: false), WaitsUntil + Duration.FromHours(1));
+
+        // Assert
+        Assert.Equal(PurchaseEmailDue.Nothing, due);
+    }
+
+    [Fact]
+    public void Due_OrderThatDidNotWaitWithItsInvoiceSent_IsNothing()
+    {
+        // Arrange
+        var order = Stored(waits: false);
+
+        order.RequestElectronicDocuments(Validated(order), []);
+        order.MarkInvoiceEmailSent(WaitsUntil);
+
+        // Act
+        var due = PurchaseEmailDue.Of(order, WaitsUntil + Duration.FromHours(1));
+
+        // Assert
+        Assert.Equal(PurchaseEmailDue.Nothing, due);
+    }
+
+    /// <summary>
+    /// Without its receipt the payment is still being recorded, and the wait is written with the receipt: nothing goes yet.
+    /// </summary>
+    [Fact]
+    public void Due_OrderWithoutItsReceipt_IsNothingEvenWithItsInvoice()
+    {
+        // Arrange
+        var order = PlatformInvoiceTest.PaidPurchase();
+
+        order.RequestElectronicDocuments(Validated(order), []);
+
+        // Act
+        var due = PurchaseEmailDue.Of(order, PaidAt + Duration.FromMinutes(2));
+
+        // Assert
+        Assert.Equal(PurchaseEmailDue.Nothing, due);
+    }
+
+    /// <summary>
+    /// ms-electronicinvoicing gave up keeping the files of the invoice: nobody asks for them until someone retries it, so
+    /// the receipt does not wait for them.
+    /// </summary>
+    [Fact]
+    public void Due_InvoiceFilesStalled_IsTheReceiptAloneWithoutWaiting()
+    {
+        // Arrange
+        var order = Stored();
+
+        order.RequestElectronicDocuments(Requested(order).Validate("SETP", 991148967, "cufe-1", null, PaidAt, null, null).StallFiles(PaidAt + Duration.FromMinutes(1)), []);
+
+        // Act
+        var due = PurchaseEmailDue.Of(order, PaidAt + Duration.FromMinutes(2));
+
+        // Assert
+        Assert.Equal(new PurchaseEmailDue(true, false), due);
+    }
+
+    /// <summary>
+    /// An invoice that waits for a person is not sent until someone looks at it: the receipt does not wait for it.
+    /// </summary>
+    [Fact]
+    public void Due_InvoiceNeedsReview_IsTheReceiptAloneWithoutWaiting()
+    {
+        // Arrange
+        var order = Stored(OrderElectronicDocument.ForReview(Guid.NewGuid(), "license-order:x", null, "El NIT no es válido.", PaidAt));
+
+        // Act
+        var due = PurchaseEmailDue.Of(order, PaidAt + Duration.FromMinutes(2));
+
+        // Assert
+        Assert.Equal(new PurchaseEmailDue(true, false), due);
+    }
+
+    [Fact]
+    public void Due_InvoiceValidatedWithoutFilesYet_KeepsWaiting()
+    {
+        // Arrange: ms-electronicinvoicing still asks for the files.
+        var order = Stored();
+
+        order.RequestElectronicDocuments(Requested(order).Validate("SETP", 991148967, "cufe-1", null, PaidAt, null, null), []);
+
+        // Act
+        var due = PurchaseEmailDue.Of(order, PaidAt + Duration.FromMinutes(2));
 
         // Assert
         Assert.Equal(PurchaseEmailDue.Nothing, due);
@@ -373,8 +471,11 @@ public class PurchaseEmailsTest
             (email.TemplateName, email.Variables["invoice_number"], string.Join(",", email.Attachments.Select(x => x.Name))));
     }
 
+    /// <summary>
+    /// The buyer of an invoiced order that gets the receipt alone is told the invoice follows.
+    /// </summary>
     [Fact]
-    public async Task SendDueAsync_WaitIsOver_SendsTheReceiptAloneWithoutTheNote()
+    public async Task SendDueAsync_WaitIsOver_SendsTheReceiptAloneSayingTheInvoiceFollows()
     {
         // Arrange
         var order = Stored();
@@ -387,7 +488,34 @@ public class PurchaseEmailsTest
 
         orders.Verify(x => x.ClaimReceiptEmailAsync(order.Id, false, WaitsUntil, It.IsAny<CancellationToken>()), Times.Once);
 
-        Assert.Equal((1, string.Empty), (email.Attachments.Count, email.Variables[ElectronicInvoiceText.NoteVariable]));
+        Assert.Equal((1, ElectronicInvoiceText.FollowsNote), (email.Attachments.Count, email.Variables[ElectronicInvoiceText.NoteVariable]));
+    }
+
+    /// <summary>
+    /// The first purchase in production was paid before the wait existed and invoiced afterwards: its invoice goes in its own
+    /// email when it is validated (pendings/661).
+    /// </summary>
+    [Fact]
+    public async Task SendDueAsync_OrderThatDidNotWait_SendsItsInvoiceAlone()
+    {
+        // Arrange
+        var order = Stored(waits: false);
+        var now = WaitsUntil + Duration.FromDays(30);
+
+        order.RequestElectronicDocuments(Validated(order), []);
+
+        // Act
+        await Emails(now).SendDueAsync(order.Id, CancellationToken.None);
+
+        // Assert
+        var email = Assert.Single(sent);
+
+        orders.Verify(x => x.ClaimInvoiceEmailAsync(order.Id, now, It.IsAny<CancellationToken>()), Times.Once);
+        orders.Verify(x => x.ClaimReceiptEmailAsync(It.IsAny<Guid>(), It.IsAny<bool>(), It.IsAny<Instant>(), It.IsAny<CancellationToken>()), Times.Never);
+
+        Assert.Equal(
+            (ElectronicInvoiceText.InvoiceTemplate, "SETP991148967.xml,SETP991148967.zip"),
+            (email.TemplateName, string.Join(",", email.Attachments.Select(x => x.Name))));
     }
 
     [Fact]

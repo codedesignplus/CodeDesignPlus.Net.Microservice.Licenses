@@ -42,3 +42,14 @@ public record RecordElectronicDocumentRejectedCommand(Guid DocumentId, string Re
 /// <param name="Pdf">The graphic representation, when it could be kept.</param>
 /// <param name="KeptAt">When they were kept.</param>
 public record RecordElectronicDocumentFilesCommand(Guid DocumentId, string Reference, FileAttachment Xml, FileAttachment? AttachedDocument, FileAttachment? Pdf, Instant KeptAt) : ICommand;
+
+/// <summary>
+/// ms-electronicinvoicing gave up keeping the files of a validated document of an order: the email of the purchase does not
+/// wait for them and the platform administrator is told to retry it (pendings/661, rule 55).
+/// </summary>
+/// <param name="DocumentId">The id of the document.</param>
+/// <param name="Reference">The reference it was asked with.</param>
+/// <param name="Attempts">How many times the files were asked for.</param>
+/// <param name="StalledAt">When it gave up.</param>
+/// <param name="EventId">The id of the event, so a redelivery does not notify twice.</param>
+public record RecordElectronicDocumentFilesStalledCommand(Guid DocumentId, string Reference, int Attempts, Instant StalledAt, Guid EventId) : ICommand;

@@ -87,6 +87,19 @@ public class ElectronicDocumentFilesKeptHandler(IMediator mediator) : IEventHand
 }
 
 /// <summary>
+/// ms-electronicinvoicing gave up keeping the files of a validated document: if it is of an order, the email of the purchase
+/// stops waiting for it and the platform administrator is told to retry it (pendings/661).
+/// </summary>
+/// <param name="mediator">The mediator.</param>
+[QueueName<OrderAggregate>("ElectronicDocumentFilesStalledHandler")]
+public class ElectronicDocumentFilesStalledHandler(IMediator mediator) : IEventHandler<ElectronicDocumentFilesStalledDomainEvent>
+{
+    /// <inheritdoc/>
+    public Task HandleAsync(ElectronicDocumentFilesStalledDomainEvent data, CancellationToken token) =>
+        mediator.Send(new RecordElectronicDocumentFilesStalledCommand(data.AggregateId, data.Reference, data.Attempts, data.OccurredAt, data.EventId), token).AsTask();
+}
+
+/// <summary>
 /// The files of ms-electronicinvoicing as the order keeps them.
 /// </summary>
 internal static class Attachments

@@ -144,17 +144,24 @@ public class ElectronicDocumentWritesTest
     }
 
     /// <summary>
-    /// The invoice alone goes only after the receipt and while the invoice has not been sent.
+    /// The invoice alone goes only after the receipt, or in an order whose receipt did not wait for it (pendings/661), and
+    /// while the invoice has not been sent.
     /// </summary>
     [Fact]
-    public void ClaimInvoiceEmailWrite_OnlyAfterTheReceiptAndWhileTheInvoiceWasNotSent()
+    public void ClaimInvoiceEmailWrite_OnlyAfterTheReceiptOrWithoutWaitAndWhileTheInvoiceWasNotSent()
     {
         // Act
         var (filter, _) = OrderRepository.ClaimInvoiceEmailWrite(OrderId, Now);
         var rendered = Render(filter);
 
         // Assert
-        Assert.Equal((new BsonDocument("$ne", BsonNull.Value), (BsonValue)BsonNull.Value), (rendered["ReceiptEmailSentAt"].AsBsonDocument, rendered["InvoiceEmailSentAt"]));
+        var either = new BsonArray
+        {
+            new BsonDocument("ReceiptEmailSentAt", new BsonDocument("$ne", BsonNull.Value)),
+            new BsonDocument("ReceiptEmailWaitsUntil", BsonNull.Value)
+        };
+
+        Assert.Equal((either, (BsonValue)BsonNull.Value), (rendered["$or"].AsBsonArray, rendered["InvoiceEmailSentAt"]));
     }
 
     /// <summary>

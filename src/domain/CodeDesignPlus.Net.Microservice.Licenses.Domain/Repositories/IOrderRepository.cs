@@ -78,7 +78,7 @@ public interface IOrderRepository : IRepositoryBase
     Task<bool> ClaimReceiptEmailAsync(Guid orderId, bool withInvoice, Instant sentAt, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Reserva el envío del correo aparte con la factura: solo si el del comprobante ya salió y la factura no.
+    /// Reserva el envío del correo aparte con la factura: solo si el del comprobante ya salió (o no esperó a la factura) y la factura no.
     /// </summary>
     /// <returns><c>true</c> si este proceso lo envía.</returns>
     Task<bool> ClaimInvoiceEmailAsync(Guid orderId, Instant sentAt, CancellationToken cancellationToken);

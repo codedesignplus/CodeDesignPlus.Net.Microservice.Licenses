@@ -277,4 +277,149 @@ public class RecordElectronicDocumentCommandHandlersTest
         // Act & Assert
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await Files().Handle(new RecordElectronicDocumentFilesCommand(InvoiceId, Reference, xml, null, null, At), CancellationToken.None));
     }
+
+    private RecordElectronicDocumentFilesStalledCommandHandler Stalled(Guid? role = null) => new(orders.Object, inbox.Object, purchaseEmails.Object, MsOptions.Create(PlatformInvoiceTest.Options()), MsOptions.Create(new PlatformNoticeOptions { PlatformAdministratorRole = role ?? Administrators }), Mock.Of<ILogger<RecordElectronicDocumentFilesStalledCommandHandler>>());
+
+    private RecordElectronicDocumentFilesStalledCommand Stall(Guid? documentId = null, string? reference = null, Guid? eventId = null) => new(documentId ?? InvoiceId, reference ?? Reference, 5, At, eventId ?? Guid.NewGuid());
+
+    private List<OrderElectronicDocument> RecordsFiles()
+    {
+        var written = new List<OrderElectronicDocument>();
+
+        orders
+            .Setup(x => x.RecordElectronicDocumentFilesAsync(order.Id, It.IsAny<OrderElectronicDocument>(), It.IsAny<CancellationToken>()))
+            .Callback<Guid, OrderElectronicDocument, CancellationToken>((_, document, _) => written.Add(document))
+            .ReturnsAsync(true);
+
+        return written;
+    }
+
+    /// <summary>
+    /// ms-electronicinvoicing gave up keeping the files of the validated invoice: the order keeps it, and the email that
+    /// waited for the invoice goes with the receipt alone (pendings/661).
+    /// </summary>
+    [Fact]
+    public async Task Handle_FilesOfTheValidatedInvoiceStalled_KeepsItAndSendsTheEmailThatWaited()
+    {
+        // Arrange
+        var written = RecordsFiles();
+
+        order.RequestElectronicDocuments(order.Invoice!.Validate("SETP", 990000001, "cufe-1", null, At, null, null), []);
+
+        // Act
+        await Stalled().Handle(Stall(), CancellationToken.None);
+
+        // Assert
+        purchaseEmails.Verify(x => x.SendDueAsync(order.Id, It.IsAny<CancellationToken>()), Times.Once);
+
+        Assert.Equal((At, true), (Assert.Single(written).FilesStalledAt, written[0].IsHeld));
+    }
+
+    /// <summary>
+    /// The issuer must keep the XML and the buyer receives the invoice only with its files: whoever can retry it hears about
+    /// it (rule 55).
+    /// </summary>
+    [Fact]
+    public async Task Handle_FilesOfTheValidatedInvoiceStalled_TellsThePlatformAdministrator()
+    {
+        // Arrange
+        RecordsFiles();
+
+        order.RequestElectronicDocuments(order.Invoice!.Validate("SETP", 990000001, "cufe-1", null, At, null, null), []);
+
+        // Act
+        await Stalled().Handle(Stall(), CancellationToken.None);
+
+        // Assert
+        var notification = Assert.Single(notifications);
+
+        Assert.Equal(
+            (PlatformNotificationKinds.LicenseInvoiceRejected, Administrators.ToString(), ElectronicInvoiceText.FilesStalledTitle, "La DIAN validó la factura electrónica SETP990000001 de la orden de Conjunto Las Acacias, pero sus archivos no se pudieron guardar después de 5 intentos. Reintenta el documento para recuperarlos: la factura le llega al comprador en cuanto se guarden."),
+            (notification.Kind, Assert.Single(notification.Audience.Values), notification.Title, notification.Body));
+    }
+
+    [Fact]
+    public async Task Handle_SameStallTwice_NotifiesWithTheSameId()
+    {
+        // Arrange
+        RecordsFiles();
+
+        order.RequestElectronicDocuments(order.Invoice!.Validate("SETP", 990000001, "cufe-1", null, At, null, null), []);
+
+        var command = Stall(eventId: Guid.NewGuid());
+
+        // Act
+        await Stalled().Handle(command, CancellationToken.None);
+        await Stalled().Handle(command, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(notifications[0].Id, notifications[1].Id);
+    }
+
+    /// <summary>
+    /// The stall is announced after the validation, and the bus may deliver it first: the message is retried.
+    /// </summary>
+    [Fact]
+    public async Task Handle_FilesStalledOfAnInvoiceNotValidatedYet_RetriesTheMessage()
+    {
+        // Act & Assert
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await Stalled().Handle(Stall(), CancellationToken.None));
+
+        Assert.Empty(notifications);
+    }
+
+    /// <summary>
+    /// A retry kept the files and the bus delivered that first: the stall is old news, nothing is written and nobody is told.
+    /// </summary>
+    [Fact]
+    public async Task Handle_FilesStalledAfterTheyWereKept_TellsNobody()
+    {
+        // Arrange
+        var written = RecordsFiles();
+        var xml = new FileAttachment(Guid.NewGuid(), "SETP990000001.xml", "platform-electronic-documents");
+
+        order.RequestElectronicDocuments(order.Invoice!.Validate("SETP", 990000001, "cufe-1", null, At, xml, null), []);
+
+        // Act
+        await Stalled().Handle(Stall(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal((0, 0), (written.Count, notifications.Count));
+    }
+
+    /// <summary>
+    /// The email waits for the invoice, not for a credit note; the note's stall is still told.
+    /// </summary>
+    [Fact]
+    public async Task Handle_FilesOfACreditNoteStalled_TellsWithoutTouchingTheEmail()
+    {
+        // Arrange
+        RecordsFiles();
+
+        var previous = Guid.NewGuid();
+        var noteId = PlatformInvoice.CreditNoteIdOf(order.Id, previous);
+        var reference = PlatformInvoice.CreditNoteReferenceOf(PlatformInvoiceTest.Options(), order.Id, previous);
+
+        order.RequestElectronicDocuments(order.Invoice!, [OrderElectronicDocument.Requested(noteId, reference, previous, At).Validate("NC", 1, "cude", null, At, null, null)]);
+
+        // Act
+        await Stalled().Handle(Stall(noteId, reference), CancellationToken.None);
+
+        // Assert
+        purchaseEmails.Verify(x => x.SendDueAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+
+        Assert.StartsWith("La DIAN validó la nota crédito NC1 ", Assert.Single(notifications).Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Handle_FilesStalledWithoutTheRole_FailsSoTheMessageIsRetried()
+    {
+        // Arrange
+        RecordsFiles();
+
+        order.RequestElectronicDocuments(order.Invoice!.Validate("SETP", 990000001, "cufe-1", null, At, null, null), []);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await Stalled(Guid.Empty).Handle(Stall(), CancellationToken.None));
+    }
 }

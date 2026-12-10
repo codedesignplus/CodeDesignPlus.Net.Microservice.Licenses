@@ -123,6 +123,37 @@ public class ElectronicDocumentFilesKeptDomainEvent(
 }
 
 /// <summary>
+/// ms-electronicinvoicing: the tax authority validated a document, but its files ran out of retries without being kept;
+/// nobody asks for them again until someone retries the document (pendings/661). Only what this service reads.
+/// </summary>
+[EventKey("ElectronicDocumentAggregate", 1, "ElectronicDocumentFilesStalledDomainEvent", "ms-electronicinvoicing")]
+public class ElectronicDocumentFilesStalledDomainEvent(
+    Guid aggregateId,
+    Guid tenant,
+    string reference,
+    int attempts,
+    Guid? eventId = null,
+    Instant? occurredAt = null,
+    Dictionary<string, object>? metadata = null
+) : DomainEvent(aggregateId, eventId, occurredAt, metadata)
+{
+    /// <summary>
+    /// The tenant of the issuer; for the platform's documents, its reserved id.
+    /// </summary>
+    public Guid Tenant { get; } = tenant;
+
+    /// <summary>
+    /// The reference the document was asked with.
+    /// </summary>
+    public string Reference { get; } = reference;
+
+    /// <summary>
+    /// How many times the files were asked for.
+    /// </summary>
+    public int Attempts { get; } = attempts;
+}
+
+/// <summary>
 /// Who rejected an electronic document and why, as ms-electronicinvoicing publishes it.
 /// </summary>
 /// <param name="Origin">1 the provider, 2 the tax authority.</param>

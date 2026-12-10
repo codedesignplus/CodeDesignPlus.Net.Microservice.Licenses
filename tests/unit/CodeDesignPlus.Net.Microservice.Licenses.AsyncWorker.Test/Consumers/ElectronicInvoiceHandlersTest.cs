@@ -290,4 +290,55 @@ public class ElectronicInvoiceHandlersTest
 
         Assert.Equal((documentId, "license-order:x", xmlId, true, true), (command.DocumentId, command.Reference, command.Xml.Id, command.AttachedDocument is not null, command.Pdf is not null));
     }
+
+    /// <summary>
+    /// The twin of the stall of the files reads it as ms-electronicinvoicing writes it, and the instant of the event is when
+    /// it gave up (pendings/661).
+    /// </summary>
+    [Fact]
+    public async Task ElectronicDocumentFilesStalledHandler_JsonOfElectronicInvoicing_RecordsTheStall()
+    {
+        // Arrange
+        var documentId = Guid.NewGuid();
+        var eventId = Guid.NewGuid();
+        var occurredAt = Instant.FromUtc(2026, 11, 10, 15, 30);
+        var json = JsonSerializer.Serialize(new
+        {
+            AggregateId = documentId,
+            EventId = eventId,
+            OccurredAt = occurredAt,
+            Tenant = Guid.Parse("00000000-e1ec-0000-0000-000000000001"),
+            IssuerId = Guid.NewGuid(),
+            Type = 1,
+            Reference = "license-order:x",
+            Prefix = "SETP",
+            Consecutive = 990000001L,
+            Cufe = "cufe-1",
+            Attempts = 5
+        });
+
+        var @event = JsonSerializer.Deserialize<ElectronicDocumentFilesStalledDomainEvent>(json);
+
+        // Act
+        await new ElectronicDocumentFilesStalledHandler(mediator.Object).HandleAsync(@event, CancellationToken.None);
+
+        // Assert
+        var command = Assert.IsType<RecordElectronicDocumentFilesStalledCommand>(Assert.Single(sent));
+
+        Assert.Equal((documentId, "license-order:x", 5, occurredAt, eventId), (command.DocumentId, command.Reference, command.Attempts, command.StalledAt, command.EventId));
+    }
+
+    [Fact]
+    public void ElectronicDocumentFilesStalled_ThroughTheBus_ReadsBackWhole()
+    {
+        // Arrange
+        var @event = new ElectronicDocumentFilesStalledDomainEvent(Guid.NewGuid(), Guid.NewGuid(), "license-order:x", 5);
+        var written = JsonSerializer.Serialize(@event);
+
+        // Act
+        var rewritten = JsonSerializer.Serialize(JsonSerializer.Deserialize<ElectronicDocumentFilesStalledDomainEvent>(written));
+
+        // Assert
+        Assert.Equal(written, rewritten);
+    }
 }

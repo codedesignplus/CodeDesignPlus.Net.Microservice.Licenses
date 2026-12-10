@@ -104,6 +104,36 @@ public static class ElectronicInvoiceText
         $"También va adjunta la factura electrónica de venta {number}: su XML y un archivo ZIP con el documento validado por la DIAN y su representación gráfica en PDF.";
 
     /// <summary>
+    /// What the email of the purchase says when it goes without the invoice it waited for: the invoice follows apart, when
+    /// it is validated with its files or once it is corrected (pendings/661, step 4).
+    /// </summary>
+    public const string FollowsNote = "La factura electrónica de esta compra te llegará en un correo aparte.";
+
+    /// <summary>
+    /// The title of a validated document whose files could not be kept.
+    /// </summary>
+    public const string FilesStalledTitle = "Factura electrónica sin archivos";
+
+    /// <summary>
+    /// The text of a validated document whose files ms-electronicinvoicing gave up keeping: the issuer must keep its XML and
+    /// the buyer receives the invoice only with its files, so someone has to retry it (pendings/661, rule 55).
+    /// </summary>
+    /// <param name="tenantName">The copropiedad that bought.</param>
+    /// <param name="isCreditNote">Whether it is a credit note and not the invoice.</param>
+    /// <param name="number">Its number, when it has one.</param>
+    /// <param name="attempts">How many times the files were asked for.</param>
+    /// <returns>The text.</returns>
+    public static string FilesStalled(string tenantName, bool isCreditNote, string? number, int attempts)
+    {
+        var document = isCreditNote ? "la nota crédito" : "la factura electrónica";
+        var named = string.IsNullOrWhiteSpace(number) ? document : $"{document} {number}";
+        var tries = attempts == 1 ? "1 intento" : $"{attempts.ToString(System.Globalization.CultureInfo.InvariantCulture)} intentos";
+        var then = isCreditNote ? "Reintenta el documento para recuperarlos." : "Reintenta el documento para recuperarlos: la factura le llega al comprador en cuanto se guarden.";
+
+        return $"La DIAN validó {named} de la orden de {tenantName}, pero sus archivos no se pudieron guardar después de {tries}. {then}";
+    }
+
+    /// <summary>
     /// The name of the XML of the invoice attached to the email.
     /// </summary>
     /// <param name="number">The number of the invoice.</param>
