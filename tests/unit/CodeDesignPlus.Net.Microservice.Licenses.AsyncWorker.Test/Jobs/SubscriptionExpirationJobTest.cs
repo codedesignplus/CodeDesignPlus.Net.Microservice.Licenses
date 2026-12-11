@@ -349,4 +349,25 @@ public class SubscriptionExpirationJobTest
         // Assert
         Assert.Single(published);
     }
+
+    /// <summary>
+    /// The record of a notice is written by the job, so its author is the system user and not an empty id (rule 64).
+    /// </summary>
+    [Fact]
+    public async Task RunAsync_OnTheDayOfAStage_RecordsTheNoticeAsTheSystemUser()
+    {
+        // Arrange
+        var order = TestOrders.PaidFrom(Instant.FromUtc(2027, 3, 1, 15, 0));
+        orders.Setup(x => x.FindAllPaidAsync(It.IsAny<CancellationToken>())).ReturnsAsync([order]);
+        SubscriptionNoticeAggregate? recorded = null;
+        notices.Setup(x => x.CreateIfAbsentAsync(It.IsAny<SubscriptionNoticeAggregate>(), It.IsAny<CancellationToken>()))
+            .Callback<SubscriptionNoticeAggregate, CancellationToken>((notice, _) => recorded = notice)
+            .ReturnsAsync(true);
+
+        // Act
+        await RunAt(MorningOf(order.PeriodEnd!.Value, 7));
+
+        // Assert
+        Assert.Equal(SystemUser.Id, recorded!.CreatedBy);
+    }
 }

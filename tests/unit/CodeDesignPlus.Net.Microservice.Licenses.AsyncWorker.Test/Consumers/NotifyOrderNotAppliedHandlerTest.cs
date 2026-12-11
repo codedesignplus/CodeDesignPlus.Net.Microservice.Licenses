@@ -253,4 +253,17 @@ public class NotifyOrderNotAppliedHandlerTest
         // Assert
         Assert.Equal($"IMPORTANTE: orden pagada sin aplicar — {missing}", Assert.Single(emails).Variables["subject"]);
     }
+
+    /// <summary>
+    /// The notice is sent by the system, not by the buyer nor by an empty author (rule 64).
+    /// </summary>
+    [Fact]
+    public async Task HandleAsync_Failed_SignsTheNoticeAsTheSystemUser()
+    {
+        // Act
+        await Handler().HandleAsync(Failed(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(SystemUser.Id.ToString(), Assert.Single(notifications).SentBy);
+    }
 }

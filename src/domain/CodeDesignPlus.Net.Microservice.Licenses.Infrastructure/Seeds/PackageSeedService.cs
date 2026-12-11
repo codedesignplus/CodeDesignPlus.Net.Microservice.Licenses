@@ -24,11 +24,6 @@ namespace CodeDesignPlus.Net.Microservice.Licenses.Infrastructure.Seeds;
 /// </remarks>
 public class PackageSeedService(IServiceScopeFactory scopeFactory, IConfiguration configuration, ILogger<PackageSeedService> logger) : BackgroundService
 {
-    /// <summary>
-    /// El usuario del sistema que firma lo sembrado (regla 64).
-    /// </summary>
-    public static readonly Guid SystemUserId = Guid.Parse("10000000-0000-0000-0000-000000000001");
-
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -96,7 +91,7 @@ public class PackageSeedService(IServiceScopeFactory scopeFactory, IConfiguratio
                     continue;
                 }
 
-                if (await repository.CreateIfAbsentAsync(PackageAggregate.Create(item.Id, item.ToDefinition(), SystemUserId), cancellationToken))
+                if (await repository.CreateIfAbsentAsync(PackageAggregate.Create(item.Id, item.ToDefinition(), SystemUser.Id), cancellationToken))
                 {
                     inserted++;
                 }

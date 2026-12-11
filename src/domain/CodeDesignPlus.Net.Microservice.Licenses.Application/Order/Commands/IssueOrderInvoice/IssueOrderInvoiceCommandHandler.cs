@@ -235,7 +235,7 @@ public class IssueOrderInvoiceCommandHandler(IOrderRepository orders, IElectroni
 
         var payload = new { orderId = order.Id, documentId = invoice.DocumentId, tenantId = order.TenantDetail.Id, tenantName = order.TenantDetail.Name, reasons = invoice.Reasons };
 
-        await inbox.NotifyRolesAsync([role.ToString()], PlatformNotificationKinds.LicenseInvoiceRejected, ElectronicInvoiceText.InvoiceReviewTitle, ElectronicInvoiceText.InvoiceReview(order.TenantDetail.Name, reason), OrderNotAppliedText.Module, order.Id.ToString(), payload, Guid.Empty, Guid.Empty, invoice.UpdatedAt.ToDateTimeOffset(), NotificationIds.For(invoice.DocumentId, PlatformNotificationKinds.LicenseInvoiceRejected), cancellationToken);
+        await inbox.NotifyRolesAsync([role.ToString()], PlatformNotificationKinds.LicenseInvoiceRejected, ElectronicInvoiceText.InvoiceReviewTitle, ElectronicInvoiceText.InvoiceReview(order.TenantDetail.Name, reason), OrderNotAppliedText.Module, order.Id.ToString(), payload, Guid.Empty, SystemUser.Id, invoice.UpdatedAt.ToDateTimeOffset(), NotificationIds.For(invoice.DocumentId, PlatformNotificationKinds.LicenseInvoiceRejected), cancellationToken);
     }
 
     private async Task NotifyReviewAsync(OrderAggregate order, OrderElectronicDocument note, CancellationToken cancellationToken)
@@ -254,6 +254,6 @@ public class IssueOrderInvoiceCommandHandler(IOrderRepository orders, IElectroni
 
         var payload = new { orderId = order.Id, documentId = note.DocumentId, correctedOrderId = note.CorrectedOrderId, tenantId = order.TenantDetail.Id, tenantName = order.TenantDetail.Name, reasons = note.Reasons };
 
-        await inbox.NotifyRolesAsync([role.ToString()], PlatformNotificationKinds.LicenseInvoiceRejected, ElectronicInvoiceText.ReviewTitle, ElectronicInvoiceText.Review(order.TenantDetail.Name, reason), OrderNotAppliedText.Module, order.Id.ToString(), payload, Guid.Empty, Guid.Empty, note.UpdatedAt.ToDateTimeOffset(), NotificationIds.For(note.DocumentId, PlatformNotificationKinds.LicenseInvoiceRejected), cancellationToken);
+        await inbox.NotifyRolesAsync([role.ToString()], PlatformNotificationKinds.LicenseInvoiceRejected, ElectronicInvoiceText.ReviewTitle, ElectronicInvoiceText.Review(order.TenantDetail.Name, reason), OrderNotAppliedText.Module, order.Id.ToString(), payload, Guid.Empty, SystemUser.Id, note.UpdatedAt.ToDateTimeOffset(), NotificationIds.For(note.DocumentId, PlatformNotificationKinds.LicenseInvoiceRejected), cancellationToken);
     }
 }

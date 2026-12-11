@@ -447,4 +447,35 @@ public class RecordElectronicDocumentCommandHandlersTest
         // Act & Assert
         await Assert.ThrowsAsync<InvalidOperationException>(async () => await Stalled(Guid.Empty).Handle(Stall(), CancellationToken.None));
     }
+
+    /// <summary>
+    /// The notice of a rejection is sent by the system, not by an empty author (rule 64).
+    /// </summary>
+    [Fact]
+    public async Task Handle_InvoiceRejected_SignsTheNoticeAsTheSystemUser()
+    {
+        // Act
+        await Rejected().Handle(Rejection(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(SystemUser.Id.ToString(), Assert.Single(notifications).SentBy);
+    }
+
+    /// <summary>
+    /// The notice of files that could not be stored is sent by the system, not by an empty author (rule 64).
+    /// </summary>
+    [Fact]
+    public async Task Handle_FilesStalled_SignsTheNoticeAsTheSystemUser()
+    {
+        // Arrange
+        RecordsFiles();
+
+        order.RequestElectronicDocuments(order.Invoice!.Validate("SETP", 990000001, "cufe-1", null, At, null, null), []);
+
+        // Act
+        await Stalled().Handle(Stall(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(SystemUser.Id.ToString(), Assert.Single(notifications).SentBy);
+    }
 }

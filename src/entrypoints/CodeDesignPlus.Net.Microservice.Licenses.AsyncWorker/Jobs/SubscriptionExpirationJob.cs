@@ -140,7 +140,7 @@ public class SubscriptionExpirationJob(
         // Los paquetes vigentes vencen o se suspenden con la licencia: el aviso los nombra (pendings/739).
         var packages = PackageTerm.Current(PackageTerm.PaidLines(packageOrders), now).Select(x => x.Line.Name).Distinct().ToList();
 
-        var aggregate = SubscriptionNoticeAggregate.Create(subscription, notice, now, graceDays, Guid.Empty, packages);
+        var aggregate = SubscriptionNoticeAggregate.Create(subscription, notice, now, graceDays, SystemUser.Id, packages);
 
         // Persistir, publicar, confirmar (regla 23): si ya existía, ese aviso ya salió o lo reintenta la constancia.
         if (!await notices.CreateIfAbsentAsync(aggregate, cancellationToken))

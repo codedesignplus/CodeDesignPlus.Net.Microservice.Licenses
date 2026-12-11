@@ -7,3 +7,4 @@ global using NodaTime;
 global using CodeDesignPlus.Net.ValueObjects.Financial;
 
 
+global using CodeDesignPlus.Net.Core.Abstractions.Users;

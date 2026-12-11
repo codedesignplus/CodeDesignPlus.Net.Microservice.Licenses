@@ -13,3 +13,4 @@ global using CodeDesignPlus.Net.ValueObjects.Financial;
 global using CodeDesignPlus.Net.Microservice.Licenses.Infrastructure.Repositories;
 global using CodeDesignPlus.Net.Microservice.Licenses.Domain;
 
+global using CodeDesignPlus.Net.Core.Abstractions.Users;

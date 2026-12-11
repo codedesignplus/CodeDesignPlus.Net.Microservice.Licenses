@@ -416,4 +416,43 @@ public class IssueOrderInvoiceCommandHandlerTest
             ("31", "3,7,13,17,19,23,29,37,41,43,47,53,59,67,71"),
             (string.Join(',', options!.CheckDigitDocumentTypes), string.Join(',', options.CheckDigitWeights)));
     }
+
+    /// <summary>
+    /// The notice of an invoice left for review is sent by the system, not by an empty author (rule 64).
+    /// </summary>
+    [Fact]
+    public async Task Handle_BuyerTaxIdWithoutCheckDigit_SignsTheNoticeAsTheSystemUser()
+    {
+        // Arrange
+        var order = PlatformInvoiceTest.PaidPurchase(tenant: PlatformInvoiceTest.TenantWithNit("901777333-5"));
+        Stored(order);
+        NotificationRequest? notice = null;
+        inbox.Setup(x => x.NotifyAsync(It.IsAny<NotificationRequest>(), It.IsAny<CancellationToken>())).Callback<NotificationRequest, CancellationToken>((request, _) => notice = request);
+
+        // Act
+        await Handler().Handle(new IssueOrderInvoiceCommand(order.Id), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(SystemUser.Id.ToString(), notice!.SentBy);
+    }
+
+    /// <summary>
+    /// The notice of a credit note left for review is sent by the system, not by an empty author (rule 64).
+    /// </summary>
+    [Fact]
+    public async Task Handle_ChangeOfAnOrderWithoutInvoice_SignsTheNoticeAsTheSystemUser()
+    {
+        // Arrange
+        var previous = PlatformInvoiceTest.PaidPurchase();
+        var order = PlatformInvoiceTest.PaidChange(previous);
+        Stored(previous, order);
+        NotificationRequest? notice = null;
+        inbox.Setup(x => x.NotifyAsync(It.IsAny<NotificationRequest>(), It.IsAny<CancellationToken>())).Callback<NotificationRequest, CancellationToken>((request, _) => notice = request);
+
+        // Act
+        await Handler().Handle(new IssueOrderInvoiceCommand(order.Id), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(SystemUser.Id.ToString(), notice!.SentBy);
+    }
 }

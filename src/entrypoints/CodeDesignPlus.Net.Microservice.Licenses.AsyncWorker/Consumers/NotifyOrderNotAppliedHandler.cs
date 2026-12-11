@@ -94,8 +94,8 @@ public class NotifyOrderNotAppliedHandler(
             payload,
             // Sin tenant: el administrador de la plataforma lo lee fuera de todos.
             Guid.Empty,
-            // Lo manda el sistema, no el comprador: este micro transversal firma así lo automático (como sus jobs).
-            Guid.Empty,
+            // Lo manda el sistema, no el comprador (regla 64).
+            SystemUser.Id,
             data.OccurredAt.ToDateTimeOffset(),
             NotificationIds.For(data.EventId, PlatformNotificationKinds.LicenseOrderNotApplied),
             token);

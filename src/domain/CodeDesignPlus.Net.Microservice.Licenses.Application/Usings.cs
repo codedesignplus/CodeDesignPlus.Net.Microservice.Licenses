@@ -17,3 +17,4 @@ global using CodeDesignPlus.Net.Microservice.Licenses.Domain;
 
 global using CodeDesignPlus.Net.Microservice.Licenses.Domain.Repositories;
 
+global using CodeDesignPlus.Net.Core.Abstractions.Users;

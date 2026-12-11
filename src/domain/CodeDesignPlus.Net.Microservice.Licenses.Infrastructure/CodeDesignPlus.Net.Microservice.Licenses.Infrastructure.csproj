@@ -15,6 +15,6 @@
     <EmbeddedResource Include="Seeds\*.json" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CodeDesignPlus.Net.Exceptions" Version="10.0.0-beta.253" />
+    <PackageReference Include="CodeDesignPlus.Net.Exceptions" Version="10.0.0-beta.14445" />
   </ItemGroup>
 </Project>

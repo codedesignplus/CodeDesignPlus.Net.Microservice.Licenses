@@ -180,7 +180,7 @@ public class RecordElectronicDocumentRejectedCommandHandler(IOrderRepository ord
         var isCreditNote = rejected.CorrectedOrderId is not null;
         var payload = new { orderId = order.Id, documentId = rejected.DocumentId, tenantId = order.TenantDetail.Id, tenantName = order.TenantDetail.Name, origin = request.ByTaxAuthority ? "dian" : "provider", reasons = rejected.Reasons, rejectedAt = request.RejectedAt };
 
-        await inbox.NotifyRolesAsync([role.ToString()], PlatformNotificationKinds.LicenseInvoiceRejected, ElectronicInvoiceText.RejectedTitle, ElectronicInvoiceText.Rejected(order.TenantDetail.Name, isCreditNote, request.ByTaxAuthority, rejected.Reasons), OrderNotAppliedText.Module, order.Id.ToString(), payload, Guid.Empty, Guid.Empty, request.RejectedAt.ToDateTimeOffset(), NotificationIds.For(request.EventId, PlatformNotificationKinds.LicenseInvoiceRejected), cancellationToken);
+        await inbox.NotifyRolesAsync([role.ToString()], PlatformNotificationKinds.LicenseInvoiceRejected, ElectronicInvoiceText.RejectedTitle, ElectronicInvoiceText.Rejected(order.TenantDetail.Name, isCreditNote, request.ByTaxAuthority, rejected.Reasons), OrderNotAppliedText.Module, order.Id.ToString(), payload, Guid.Empty, SystemUser.Id, request.RejectedAt.ToDateTimeOffset(), NotificationIds.For(request.EventId, PlatformNotificationKinds.LicenseInvoiceRejected), cancellationToken);
 
         return Unit.Value;
     }
@@ -254,7 +254,7 @@ public class RecordElectronicDocumentFilesStalledCommandHandler(IOrderRepository
         var payload = new { orderId = order.Id, documentId = stalled.DocumentId, tenantId = order.TenantDetail.Id, tenantName = order.TenantDetail.Name, number = stalled.Number, attempts = request.Attempts, stalledAt = request.StalledAt };
 
         // The same kind as a rejection: an invoice of an order to look at, on the screen of the order.
-        await inbox.NotifyRolesAsync([role.ToString()], PlatformNotificationKinds.LicenseInvoiceRejected, ElectronicInvoiceText.FilesStalledTitle, ElectronicInvoiceText.FilesStalled(order.TenantDetail.Name, isCreditNote, stalled.Number, request.Attempts), OrderNotAppliedText.Module, order.Id.ToString(), payload, Guid.Empty, Guid.Empty, request.StalledAt.ToDateTimeOffset(), NotificationIds.For(request.EventId, PlatformNotificationKinds.LicenseInvoiceRejected), cancellationToken);
+        await inbox.NotifyRolesAsync([role.ToString()], PlatformNotificationKinds.LicenseInvoiceRejected, ElectronicInvoiceText.FilesStalledTitle, ElectronicInvoiceText.FilesStalled(order.TenantDetail.Name, isCreditNote, stalled.Number, request.Attempts), OrderNotAppliedText.Module, order.Id.ToString(), payload, Guid.Empty, SystemUser.Id, request.StalledAt.ToDateTimeOffset(), NotificationIds.For(request.EventId, PlatformNotificationKinds.LicenseInvoiceRejected), cancellationToken);
 
         return Unit.Value;
     }
