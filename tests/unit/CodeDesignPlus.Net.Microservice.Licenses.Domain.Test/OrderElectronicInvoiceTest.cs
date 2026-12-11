@@ -273,14 +273,13 @@ public class OrderElectronicInvoiceTest
     }
 
     /// <summary>
-    /// A stall that arrives after the XML was kept is older than the files: the document does not change.
+    /// A stall that arrives after the three files were kept is older than the files: the document does not change.
     /// </summary>
     [Fact]
-    public void StallFiles_XmlAlreadyKept_ChangesNothing()
+    public void StallFiles_ThreeFilesAlreadyKept_ChangesNothing()
     {
         // Arrange
-        var xml = new FileAttachment(Guid.NewGuid(), "SETP990000001.xml", "platform-electronic-documents");
-        var validated = Invoice(Guid.NewGuid()).Validate("SETP", 990000001, "cufe-1", null, Now, xml, null);
+        var validated = Invoice(Guid.NewGuid()).Validate("SETP", 990000001, "cufe-1", null, Now, Xml(), Pdf(), Attached());
 
         // Act
         var stalled = validated.StallFiles(Now + Duration.FromHours(1));
@@ -305,6 +304,51 @@ public class OrderElectronicInvoiceTest
         // Assert
         Assert.Equal((true, (Instant?)null, false, true), (stalled.IsHeld, kept.FilesStalledAt, kept.IsHeld, kept.CanBeDelivered));
     }
+
+    [Fact]
+    public void StallFiles_XmlKeptWithoutThePdf_HoldsIt()
+    {
+        // Arrange
+        var validated = Invoice(Guid.NewGuid()).Validate("SETP", 990000001, "cufe-1", null, Now, Xml(), null, Attached());
+
+        // Act
+        var stalled = validated.StallFiles(Now + Duration.FromHours(1));
+
+        // Assert
+        Assert.Equal(((Instant?)(Now + Duration.FromHours(1)), true), (stalled.FilesStalledAt, stalled.IsHeld));
+    }
+
+    [Fact]
+    public void StallFiles_XmlKeptWithoutTheAttachedDocument_HoldsIt()
+    {
+        // Arrange
+        var validated = Invoice(Guid.NewGuid()).Validate("SETP", 990000001, "cufe-1", null, Now, Xml(), Pdf());
+
+        // Act
+        var stalled = validated.StallFiles(Now + Duration.FromHours(1));
+
+        // Assert
+        Assert.Equal(((Instant?)(Now + Duration.FromHours(1)), true), (stalled.FilesStalledAt, stalled.IsHeld));
+    }
+
+    [Fact]
+    public void StallFiles_WithoutTheXml_HoldsIt()
+    {
+        // Arrange
+        var validated = Invoice(Guid.NewGuid()).Validate("SETP", 990000001, "cufe-1", null, Now, null, Pdf(), Attached());
+
+        // Act
+        var stalled = validated.StallFiles(Now + Duration.FromHours(1));
+
+        // Assert
+        Assert.Equal(((Instant?)(Now + Duration.FromHours(1)), true), (stalled.FilesStalledAt, stalled.IsHeld));
+    }
+
+    private static FileAttachment Xml() => new(Guid.NewGuid(), "SETP990000001.xml", "platform-electronic-documents");
+
+    private static FileAttachment Pdf() => new(Guid.NewGuid(), "SETP990000001.pdf", "platform-electronic-documents");
+
+    private static FileAttachment Attached() => new(Guid.NewGuid(), "SETP990000001-attached.xml", "platform-electronic-documents");
 
     [Theory]
     [InlineData(ElectronicDocumentState.Rejected, true)]

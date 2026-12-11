@@ -34,10 +34,10 @@ public sealed record OrderElectronicDocument(Guid DocumentId, string Reference, 
     public FileAttachment? AttachedDocument { get; init; }
 
     /// <summary>
-    /// When ms-electronicinvoicing gave up keeping the files of the validated document (its XML is not kept): it does not
-    /// ask for them again until someone retries the document. Null while they are being asked for, once they are kept, or
-    /// in a document that never missed them. Not in the constructor (rule 31): the documents written before it do not carry
-    /// it.
+    /// When ms-electronicinvoicing gave up keeping the files of the validated document (its XML, its attached document or
+    /// its graphic representation is not kept): it does not ask for them again until someone retries the document. Null
+    /// while they are being asked for, once they are kept, or in a document that never missed them. Not in the constructor
+    /// (rule 31): the documents written before it do not carry it.
     /// </summary>
     public Instant? FilesStalledAt { get; init; }
 
@@ -45,7 +45,7 @@ public sealed record OrderElectronicDocument(Guid DocumentId, string Reference, 
     /// Whether the buyer cannot expect it soon: rejected, waiting for a person, or validated with files that ms-electronicinvoicing
     /// gave up keeping. The email of the purchase does not wait for it (pendings/661, step 4).
     /// </summary>
-    public bool IsHeld => State is ElectronicDocumentState.Rejected or ElectronicDocumentState.NeedsReview || (State == ElectronicDocumentState.Validated && Xml is null && FilesStalledAt is not null);
+    public bool IsHeld => State is ElectronicDocumentState.Rejected or ElectronicDocumentState.NeedsReview || (State == ElectronicDocumentState.Validated && !CanBeDelivered && FilesStalledAt is not null);
 
     /// <summary>
     /// Whether the buyer can receive it: validated, with the XML, the attached document and the graphic representation.
@@ -119,13 +119,14 @@ public sealed record OrderElectronicDocument(Guid DocumentId, string Reference, 
     /// arrive as kept files (pendings/661).
     /// </summary>
     /// <param name="stalledAt">When it gave up.</param>
-    /// <returns>The document, with its files stalled; the same document when its XML is already kept, because the news is
-    /// older than the files.</returns>
+    /// <returns>The document, with its files stalled; the same document when its three files are already kept, because the
+    /// news is older than the files.</returns>
     public OrderElectronicDocument StallFiles(Instant stalledAt)
     {
         DomainGuard.IsTrue(State != ElectronicDocumentState.Validated, Errors.OnlyAValidatedDocumentKeepsFiles);
 
-        return Xml is not null ? this : this with { FilesStalledAt = stalledAt, UpdatedAt = stalledAt };
+        // ms-electronicinvoicing gives up while any of the three is missing (pendings/661): only the three make it old news.
+        return CanBeDelivered ? this : this with { FilesStalledAt = stalledAt, UpdatedAt = stalledAt };
     }
 
     /// <summary>

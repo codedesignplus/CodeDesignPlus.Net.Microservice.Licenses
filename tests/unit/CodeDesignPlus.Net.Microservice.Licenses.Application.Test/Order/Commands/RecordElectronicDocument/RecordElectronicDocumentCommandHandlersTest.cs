@@ -377,14 +377,39 @@ public class RecordElectronicDocumentCommandHandlersTest
         // Arrange
         var written = RecordsFiles();
         var xml = new FileAttachment(Guid.NewGuid(), "SETP990000001.xml", "platform-electronic-documents");
+        var pdf = new FileAttachment(Guid.NewGuid(), "SETP990000001.pdf", "platform-electronic-documents");
+        var attached = new FileAttachment(Guid.NewGuid(), "SETP990000001-attached.xml", "platform-electronic-documents");
 
-        order.RequestElectronicDocuments(order.Invoice!.Validate("SETP", 990000001, "cufe-1", null, At, xml, null), []);
+        order.RequestElectronicDocuments(order.Invoice!.Validate("SETP", 990000001, "cufe-1", null, At, xml, pdf, attached), []);
 
         // Act
         await Stalled().Handle(Stall(), CancellationToken.None);
 
         // Assert
         Assert.Equal((0, 0), (written.Count, notifications.Count));
+    }
+
+    /// <summary>
+    /// ms-electronicinvoicing gives up while any of the three files is missing (pendings/661): an invoice validated with its
+    /// XML but without its attached document is held, the email that waited goes with the receipt and someone is told.
+    /// </summary>
+    [Fact]
+    public async Task Handle_FilesStalledWithTheXmlButWithoutTheAttachedDocument_HoldsItSendsTheEmailAndTells()
+    {
+        // Arrange
+        var written = RecordsFiles();
+        var xml = new FileAttachment(Guid.NewGuid(), "SETP990000001.xml", "platform-electronic-documents");
+        var pdf = new FileAttachment(Guid.NewGuid(), "SETP990000001.pdf", "platform-electronic-documents");
+
+        order.RequestElectronicDocuments(order.Invoice!.Validate("SETP", 990000001, "cufe-1", null, At, xml, pdf), []);
+
+        // Act
+        await Stalled().Handle(Stall(), CancellationToken.None);
+
+        // Assert
+        purchaseEmails.Verify(x => x.SendDueAsync(order.Id, It.IsAny<CancellationToken>()), Times.Once);
+
+        Assert.Equal((At, true, 1), (Assert.Single(written).FilesStalledAt, written[0].IsHeld, notifications.Count));
     }
 
     /// <summary>

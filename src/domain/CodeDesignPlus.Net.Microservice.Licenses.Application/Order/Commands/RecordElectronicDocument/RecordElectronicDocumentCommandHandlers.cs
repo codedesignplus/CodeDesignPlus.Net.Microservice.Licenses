@@ -198,7 +198,8 @@ public class RecordElectronicDocumentRejectedCommandHandler(IOrderRepository ord
 /// <param name="notices">To whom the platform notices go.</param>
 /// <param name="logger">The logger.</param>
 /// <remarks>
-/// The invoice is not sent with what was kept: without its XML it is not an electronic invoice the buyer can receive.
+/// The invoice is not sent with what was kept: without its XML, its attached document and its graphic representation it is
+/// not an electronic invoice the buyer can receive. ms-electronicinvoicing gives up while any of the three is missing.
 /// </remarks>
 public class RecordElectronicDocumentFilesStalledCommandHandler(IOrderRepository orders, IInboxGrpc inbox, IPurchaseEmails purchaseEmails, IOptions<PlatformInvoicingOptions> options, IOptions<PlatformNoticeOptions> notices, ILogger<RecordElectronicDocumentFilesStalledCommandHandler> logger) : ICommandHandler<RecordElectronicDocumentFilesStalledCommand>
 {
