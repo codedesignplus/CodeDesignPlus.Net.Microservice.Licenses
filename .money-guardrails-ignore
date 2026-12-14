@@ -15,3 +15,9 @@
 Order/Commands/UpdateStateOrder/UpdateStateOrderCommandHandler.cs:118:        ["subtotal"] = order.License.SubTotal.ToDecimal(decimalDigits).ToString("N2"),
 Order/Commands/UpdateStateOrder/UpdateStateOrderCommandHandler.cs:119:        ["tax"] = order.License.Tax.ToDecimal(decimalDigits).ToString("N2"),
 Order/Commands/UpdateStateOrder/UpdateStateOrderCommandHandler.cs:120:        ["total"] = order.License.Total.ToDecimal(decimalDigits).ToString("N2"),
+
+# ─── Año del pie del aviso de una orden que no existe ───────────────────────────
+#
+# YearOf usa la zona de la copropiedad de la orden. Si la orden no existe no hay copropiedad de la que leer la zona: el
+# aviso es solo de la plataforma y el año en UTC es a propósito, no un respaldo de la zona (Kappali pendings/793).
+Consumers/NotifyOrderNotAppliedHandler.cs:165:        ? occurredAt.InUtc().Year
