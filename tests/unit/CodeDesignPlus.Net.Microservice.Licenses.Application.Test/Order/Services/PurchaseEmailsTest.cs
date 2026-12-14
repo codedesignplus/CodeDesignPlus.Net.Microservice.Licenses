@@ -472,6 +472,26 @@ public class PurchaseEmailsTest
     }
 
     /// <summary>
+    /// At 22:30 of December 31 in Bogotá it is already January 1 in UTC: the footer of the invoice email says the year of
+    /// the tenant (Kappali pendings/793).
+    /// </summary>
+    [Fact]
+    public async Task SendDueAsync_InvoiceOnTheLastNightOfTheYear_SaysTheYearOfTheTenant()
+    {
+        // Arrange
+        var order = StoredWithValidatedInvoice();
+        var now = Instant.FromUtc(2031, 1, 1, 3, 30);
+
+        order.MarkReceiptEmailSent(WaitsUntil, withInvoice: false);
+
+        // Act
+        await Emails(now).SendDueAsync(order.Id, CancellationToken.None);
+
+        // Assert
+        Assert.Equal("2030", Assert.Single(sent).Variables["current_year"]);
+    }
+
+    /// <summary>
     /// The buyer of an invoiced order that gets the receipt alone is told the invoice follows.
     /// </summary>
     [Fact]

@@ -53,7 +53,7 @@ public class NotifyOrderNotAppliedHandlerTest
         Microsoft.Extensions.Options.Options.Create(new PlatformNoticeOptions { PlatformAdministratorRole = role ?? PlatformRole, OperationsMailbox = mailbox }),
         new Mock<ILogger<NotifyOrderNotAppliedHandler>>().Object);
 
-    private static OrderProvisioningFailedDomainEvent Failed(Guid? orderId = null) => new(orderId ?? TestOrders.OrderId, "LicenseApplication", "105: The license name is not valid.", TestOrders.BuyerId, eventId: Guid.NewGuid(), occurredAt: Instant.FromUtc(2026, 11, 3, 15, 5));
+    private static OrderProvisioningFailedDomainEvent Failed(Guid? orderId = null, Instant? occurredAt = null) => new(orderId ?? TestOrders.OrderId, "LicenseApplication", "105: The license name is not valid.", TestOrders.BuyerId, eventId: Guid.NewGuid(), occurredAt: occurredAt ?? Instant.FromUtc(2026, 11, 3, 15, 5));
 
     /// <summary>
     /// La campana va al rol de la plataforma, sin tenant, con el tipo de aviso y llevando a la orden.
@@ -265,5 +265,19 @@ public class NotifyOrderNotAppliedHandlerTest
 
         // Assert
         Assert.Equal(SystemUser.Id.ToString(), Assert.Single(notifications).SentBy);
+    }
+
+    /// <summary>
+    /// A las 22:30 del 31 de diciembre en Bogotá ya es 1 de enero en UTC: el pie del correo dice el año de la copropiedad
+    /// de la orden (pendings/793).
+    /// </summary>
+    [Fact]
+    public async Task HandleAsync_OnTheLastNightOfTheYear_EmailsTheYearOfTheTenant()
+    {
+        // Act
+        await Handler().HandleAsync(Failed(occurredAt: Instant.FromUtc(2031, 1, 1, 3, 30)), CancellationToken.None);
+
+        // Assert
+        Assert.Equal("2030", Assert.Single(emails).Variables["current_year"]);
     }
 }

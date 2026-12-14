@@ -518,13 +518,16 @@ public class OrderAggregate(Guid id) : AggregateRootBase(id)
 
             var now = SystemClock.Instance.GetCurrentInstant();
 
+            // El mes o el año se cuentan en el calendario de la copropiedad, no en el de UTC (pendings/793).
+            var zone = SubscriptionTimeline.ZoneOf(TenantDetail);
+
             PeriodStart = periodStart ?? now;
             PeriodEnd = Type == OrderType.Package
-                ? AdditionEnd(PeriodStart.Value, packagePeriodEnd) ?? PackageTerm.End(PeriodStart.Value, License.BillingType, licensePeriodEnd)
-                : BillingPeriod.End(PeriodStart.Value, License.BillingType);
+                ? AdditionEnd(PeriodStart.Value, packagePeriodEnd) ?? PackageTerm.End(PeriodStart.Value, License.BillingType, licensePeriodEnd, zone)
+                : BillingPeriod.End(PeriodStart.Value, License.BillingType, zone);
 
             // Con licencia anual el paquete va con el periodo de la orden; con mensual, un año desde que empieza (pendings/739).
-            var packagesEnd = Type == OrderType.Package ? PeriodEnd.Value : PackageTerm.End(PeriodStart.Value, License.BillingType, PeriodEnd);
+            var packagesEnd = Type == OrderType.Package ? PeriodEnd.Value : PackageTerm.End(PeriodStart.Value, License.BillingType, PeriodEnd, zone);
 
             Packages = Packages?.Select(x => x.WithPeriod(PeriodStart.Value, packagesEnd)).ToList();
 

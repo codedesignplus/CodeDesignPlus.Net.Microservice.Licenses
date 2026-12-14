@@ -23,10 +23,70 @@ public class SubscriptionTimelineTest
     public void BillingPeriod_Monthly_EndsOneCalendarMonthLater()
     {
         // Act
-        var end = BillingPeriod.End(Instant.FromUtc(2027, 1, 31, 15, 0), BillingType.Monthly);
+        var end = BillingPeriod.End(Instant.FromUtc(2027, 1, 31, 15, 0), BillingType.Monthly, DateTimeZoneProviders.Tzdb["America/Bogota"]);
 
         // Assert
         Assert.Equal(Instant.FromUtc(2027, 2, 28, 15, 0), end);
+    }
+
+    /// <summary>
+    /// El mes se cuenta en el reloj de la copropiedad (pendings/793): una compra a las 22:00 del 30 de enero en Bogotá ya es
+    /// el 31 en UTC, y sumando allí vencía el 27 de febrero a las 22:00 en vez del 28.
+    /// </summary>
+    [Fact]
+    public void BillingPeriod_MonthlyBoughtAtNightInBogota_EndsTheSameDayOfTheNextLocalMonth()
+    {
+        // Act
+        var end = BillingPeriod.End(Bogota(2027, 1, 30, 22), BillingType.Monthly, DateTimeZoneProviders.Tzdb["America/Bogota"]);
+
+        // Assert
+        Assert.Equal(Bogota(2027, 2, 28, 22), end);
+    }
+
+    /// <summary>
+    /// Lo mismo en Tijuana (UTC-8): la compra de las 22:00 del 30 de enero vence el 28 de febrero a las 22:00 de allá.
+    /// </summary>
+    [Fact]
+    public void BillingPeriod_MonthlyBoughtAtNightInTijuana_EndsTheSameDayOfTheNextLocalMonth()
+    {
+        // Arrange
+        var tijuana = DateTimeZoneProviders.Tzdb["America/Tijuana"];
+
+        // Act
+        var end = BillingPeriod.End(new LocalDateTime(2027, 1, 30, 22, 0).InZoneStrictly(tijuana).ToInstant(), BillingType.Monthly, tijuana);
+
+        // Assert
+        Assert.Equal(new LocalDateTime(2027, 2, 28, 22, 0).InZoneStrictly(tijuana).ToInstant(), end);
+    }
+
+    /// <summary>
+    /// Un mes que cruza el cambio al horario de verano de Tijuana sigue terminando a la misma hora de pared: el periodo
+    /// dura una hora menos, no vence una hora tarde.
+    /// </summary>
+    [Fact]
+    public void BillingPeriod_MonthlyAcrossDaylightSavingInTijuana_KeepsTheWallClockHour()
+    {
+        // Arrange
+        var tijuana = DateTimeZoneProviders.Tzdb["America/Tijuana"];
+
+        // Act
+        var end = BillingPeriod.End(new LocalDateTime(2027, 3, 10, 20, 0).InZoneStrictly(tijuana).ToInstant(), BillingType.Monthly, tijuana);
+
+        // Assert
+        Assert.Equal(new LocalDateTime(2027, 4, 10, 20, 0).InZoneStrictly(tijuana).ToInstant(), end);
+    }
+
+    /// <summary>
+    /// La orden pagada toma la zona de su copropiedad: pagada a las 22:00 del 30 de enero en Bogotá, vence el 28 de febrero.
+    /// </summary>
+    [Fact]
+    public void SetPaymentStatus_PaidAtNightInBogota_EndsOnTheLocalDayOfTheNextMonth()
+    {
+        // Act
+        var order = Paid(Bogota(2027, 1, 30, 22));
+
+        // Assert
+        Assert.Equal(Bogota(2027, 2, 28, 22), order.PeriodEnd);
     }
 
     /// <summary>

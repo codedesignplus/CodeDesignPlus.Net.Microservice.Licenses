@@ -55,7 +55,7 @@ public class PackageSubscriptionTest
 
         // Assert
         Assert.Equal(
-            (annual.PeriodEnd, BillingPeriod.End(start, BillingType.Annually)),
+            (annual.PeriodEnd, BillingPeriod.End(start, BillingType.Annually, DateTimeZoneProviders.Tzdb["America/Bogota"])),
             (annual.Packages![0].PeriodEnd, monthly.Packages![0].PeriodEnd));
     }
 

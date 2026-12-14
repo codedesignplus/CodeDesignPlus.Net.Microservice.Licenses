@@ -34,15 +34,16 @@ public static class PackageTerm
     /// <param name="start">El inicio.</param>
     /// <param name="licenseBillingType">La periodicidad de la licencia.</param>
     /// <param name="licensePeriodEnd">El fin del periodo de la licencia al que se ata con licencia anual.</param>
+    /// <param name="zone">La zona de la copropiedad, en cuyo calendario se cuenta el año.</param>
     /// <returns>El fin.</returns>
-    public static Instant End(Instant start, BillingType licenseBillingType, Instant? licensePeriodEnd)
+    public static Instant End(Instant start, BillingType licenseBillingType, Instant? licensePeriodEnd, DateTimeZone zone)
     {
         if (IsCoterminous(licenseBillingType) && licensePeriodEnd is not null)
         {
             return licensePeriodEnd.Value < start ? start : licensePeriodEnd.Value;
         }
 
-        return BillingPeriod.End(start, BillingType.Annually);
+        return BillingPeriod.End(start, BillingType.Annually, zone);
     }
 
     /// <summary>

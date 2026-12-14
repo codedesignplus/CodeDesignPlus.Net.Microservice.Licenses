@@ -97,7 +97,7 @@ public sealed record TenantPackages(SubscriptionTimeline Subscription, List<(Ord
         var quote = PackagePricing.Quote(package, selections);
         var existing = Current(now).Where(x => x.Line.PackageId == package.Id).Cast<(OrderAggregate Order, PackageLine Line)?>().FirstOrDefault();
         var credited = new List<CreditedPeriod>();
-        var end = PackageTerm.End(now, current.License.BillingType, current.PeriodEnd);
+        var end = PackageTerm.End(now, current.License.BillingType, current.PeriodEnd, Subscription.Zone);
 
         if (existing is not null)
         {

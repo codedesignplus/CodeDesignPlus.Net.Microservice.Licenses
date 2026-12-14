@@ -3,6 +3,7 @@ using CodeDesignPlus.Net.Microservice.Licenses.Application.Options;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Order.Services;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Repositories;
+using CodeDesignPlus.Net.Microservice.Licenses.Domain.ServiceDomain;
 using System.Globalization;
 using CodeDesignPlus.Net.ValueObjects.Financial;
 using Microsoft.Extensions.Logging;
@@ -130,7 +131,7 @@ public class NotifyOrderNotAppliedHandler(
             ["title"] = OrderNotAppliedText.Title,
             ["content"] = content,
             ["organization_name"] = order?.TenantDetail.Name ?? string.Empty,
-            ["current_year"] = data.OccurredAt.InUtc().Year.ToString(CultureInfo.InvariantCulture),
+            ["current_year"] = YearOf(data.OccurredAt, order).ToString(CultureInfo.InvariantCulture),
         };
 
         // El id sale del evento y del buzón: una reentrega publica el mismo correo, no uno nuevo.
@@ -152,4 +153,15 @@ public class NotifyOrderNotAppliedHandler(
 
         return ReceiptText.Amount(paid, currency);
     }
+
+    /// <summary>
+    /// El año del pie del correo: el del calendario de la copropiedad de la orden, no el de UTC (pendings/793).
+    /// </summary>
+    /// <remarks>
+    /// Sin orden no hay copropiedad de la que leer la zona: el correo es solo de la plataforma y el año es el de UTC a
+    /// propósito, no como respaldo.
+    /// </remarks>
+    internal static int YearOf(Instant occurredAt, OrderAggregate? order) => order is null
+        ? occurredAt.InUtc().Year
+        : occurredAt.InZone(SubscriptionTimeline.ZoneOf(order.TenantDetail)).Year;
 }

@@ -5,6 +5,7 @@ using CodeDesignPlus.Net.gRpc.Clients.Services.FileStorage;
 using CodeDesignPlus.Net.Microservice.Licenses.Application.Options;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.Enums;
+using CodeDesignPlus.Net.Microservice.Licenses.Domain.ServiceDomain;
 using CodeDesignPlus.Net.Microservice.Licenses.Domain.ValueObjects;
 using Google.Protobuf;
 using Microsoft.Extensions.Options;
@@ -275,7 +276,7 @@ public sealed class PurchaseEmails(IOrderRepository orders, IPubSub pubsub, ICur
             ["license_name"] = order.License.Name,
             ["invoice_number"] = invoice.Number,
             [ElectronicInvoiceText.NoteVariable] = ElectronicInvoiceText.AttachedNote(invoice.Number),
-            ["current_year"] = now.InUtc().Year.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            ["current_year"] = now.InZone(SubscriptionTimeline.ZoneOf(order.TenantDetail)).Year.ToString(System.Globalization.CultureInfo.InvariantCulture)
         };
 
         return new SendEmailDomainEvent(Guid.NewGuid(), ElectronicInvoiceText.InvoiceTemplate, Recipients(order), [], [], variables, [.. invoice.Files], order.TenantDetail.Id);
