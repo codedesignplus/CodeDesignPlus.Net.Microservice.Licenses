@@ -22,10 +22,11 @@ RUN dotnet publish "./entrypoints/CodeDesignPlus.Net.Microservice.Licenses.gRpc/
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS final
 WORKDIR /app
 EXPOSE 8080
-# GC: valores por defecto de .NET salvo DATAS apagado (Kappali pendings/783). Las variables DOTNET_GC* se leen en
-# hexadecimal: un porcentaje se escribe 0x46, nunca 70. Sin DATAS la memoria se queda estable bajo carga.
+# GC con DATAS y GCConserveMemory=5 (Kappali pendings/783): sin DATAS cada pod ocupa ~43 Mi mas en reposo y los
+# nodos spot se llenan. Las variables DOTNET_GC* se leen en hexadecimal: un porcentaje se escribe 0x46, nunca 70.
 ENV DOTNET_RUNNING_IN_CONTAINER=true \
-    DOTNET_GCDynamicAdaptationMode=0
+    DOTNET_GCDynamicAdaptationMode=1 \
+    DOTNET_GCConserveMemory=5
 USER app
 COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "CodeDesignPlus.Net.Microservice.Licenses.gRpc.dll"]
