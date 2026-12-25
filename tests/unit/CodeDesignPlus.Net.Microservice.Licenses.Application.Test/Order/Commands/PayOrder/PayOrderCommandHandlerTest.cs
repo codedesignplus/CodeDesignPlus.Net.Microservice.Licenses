@@ -75,12 +75,12 @@ public class PayOrderCommandHandlerTest
     public async Task Handle_TheSameOrderAgain_ReturnsThePaymentAlreadyInitiated()
     {
         var buyerId = Guid.NewGuid();
-        var order = StoredOrder(buyerId, new InitiatedPayment(true, (int)NextActionType.Redirect, "https://sandbox.payu.test/pse/589", []));
+        var order = StoredOrder(buyerId, new InitiatedPayment(true, (int)NextActionType.Redirect, "https://checkout.wompi.test/l/589", []));
         userMock.SetupGet(u => u.IdUser).Returns(buyerId);
 
         var response = await handler.Handle(new PayOrderCommand(order.Id, null!, null!, null!, "2026-11-02"), CancellationToken.None);
 
-        Assert.Equal((order.PaymentId, true, NextActionType.Redirect, "https://sandbox.payu.test/pse/589"), (response.PaymentId, response.Success, response.NextAction, response.RedirectUrl));
+        Assert.Equal((order.PaymentId, true, NextActionType.Redirect, "https://checkout.wompi.test/l/589"), (response.PaymentId, response.Success, response.NextAction, response.RedirectUrl));
         paymentGrpcMock.VerifyNoOtherCalls();
         tenantGrpcMock.VerifyNoOtherCalls();
     }
