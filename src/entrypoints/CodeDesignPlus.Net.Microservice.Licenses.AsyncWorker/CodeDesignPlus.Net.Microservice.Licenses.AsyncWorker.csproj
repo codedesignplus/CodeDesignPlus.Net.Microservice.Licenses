@@ -11,16 +11,16 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="CodeDesignPlus.Net.Microservice.Commons" Version="11.0.0-beta.14589" />
-    <PackageReference Include="CodeDesignPlus.Net.Vault" Version="11.0.0-beta.14589" />
-    <PackageReference Include="CodeDesignPlus.Net.Redis" Version="11.0.0-beta.14589" />
-    <PackageReference Include="CodeDesignPlus.Net.RabbitMQ" Version="11.0.0-beta.14589" />
-    <PackageReference Include="CodeDesignPlus.Net.ServiceBus" Version="11.0.0-beta.14589" />
-    <PackageReference Include="CodeDesignPlus.Net.Logger" Version="11.0.0-beta.14589" />
-    <PackageReference Include="CodeDesignPlus.Net.Observability" Version="11.0.0-beta.14589" />
-    <PackageReference Include="CodeDesignPlus.Net.Security" Version="11.0.0-beta.14589" />
-    <PackageReference Include="CodeDesignPlus.Net.Redis.Cache" Version="11.0.0-beta.14589" />
-    <PackageReference Include="CodeDesignPlus.Net.Hangfire" Version="11.0.0-beta.14589" />
+    <PackageReference Include="CodeDesignPlus.Net.Microservice.Commons" Version="11.0.0-beta.14596" />
+    <PackageReference Include="CodeDesignPlus.Net.Vault" Version="11.0.0-beta.14596" />
+    <PackageReference Include="CodeDesignPlus.Net.Redis" Version="11.0.0-beta.14596" />
+    <PackageReference Include="CodeDesignPlus.Net.RabbitMQ" Version="11.0.0-beta.14596" />
+    <PackageReference Include="CodeDesignPlus.Net.ServiceBus" Version="11.0.0-beta.14596" />
+    <PackageReference Include="CodeDesignPlus.Net.Logger" Version="11.0.0-beta.14596" />
+    <PackageReference Include="CodeDesignPlus.Net.Observability" Version="11.0.0-beta.14596" />
+    <PackageReference Include="CodeDesignPlus.Net.Security" Version="11.0.0-beta.14596" />
+    <PackageReference Include="CodeDesignPlus.Net.Redis.Cache" Version="11.0.0-beta.14596" />
+    <PackageReference Include="CodeDesignPlus.Net.Hangfire" Version="11.0.0-beta.14596" />
   </ItemGroup>
   <ItemGroup>
     <SonarQubeSetting Include="sonar.coverage.exclusions">
