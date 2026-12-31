@@ -153,8 +153,8 @@ public class LicenseNameTest
         var failed = order.ProvisioningHistory[^1];
         var events = order.GetAndClearEvents();
         Assert.Equal(
-            (PaymentStatus.Succeeded, true, ProvisioningStatus.PartiallyFailed, ProvisioningStep.LicenseApplication, ProvisioningStepStatus.Failed, true, true, 1, true),
-            (order.PaymentStatus, order.IsSuccess, order.ProvisioningStatus, failed.StepName, failed.Status, failed.Error!.StartsWith(Errors.LicenseNameIsInvalid.Code), order.LicenseApplicationFailed, events.Count, events[0] is OrderProvisioningFailedDomainEvent));
+            (PaymentStatus.Succeeded, true, ProvisioningStatus.PartiallyFailed, ProvisioningStep.LicenseApplication, ProvisioningStepStatus.Failed, true, true, 1, OrdenDePrueba.TenantId),
+            (order.PaymentStatus, order.IsSuccess, order.ProvisioningStatus, failed.StepName, failed.Status, failed.Error!.StartsWith(Errors.LicenseNameIsInvalid.Code), order.LicenseApplicationFailed, events.Count, Assert.IsType<OrderProvisioningFailedDomainEvent>(events[0]).TenantId));
     }
 
     /// <summary>

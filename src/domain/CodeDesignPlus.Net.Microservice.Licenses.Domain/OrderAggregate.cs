@@ -620,7 +620,7 @@ public class OrderAggregate(Guid id) : AggregateRootBase(id)
             ProvisioningStatus = ProvisioningStatus.PartiallyFailed;
             ProvisioningHistory.Add(new ProvisioningStep(ProvisioningStep.LicenseApplication, ProvisioningStepStatus.Failed, paidAt, error));
 
-            AddEvent(OrderProvisioningFailedDomainEvent.Create(Id, ProvisioningStep.LicenseApplication, error, buyerId));
+            AddEvent(OrderProvisioningFailedDomainEvent.Create(Id, ProvisioningStep.LicenseApplication, error, buyerId, TenantDetail.Id, TenantDetail.Name));
         }
     }
 
@@ -707,7 +707,7 @@ public class OrderAggregate(Guid id) : AggregateRootBase(id)
         ProvisioningHistory.Add(new ProvisioningStep(stepName, ProvisioningStepStatus.Failed, SystemClock.Instance.GetCurrentInstant(), error));
         ProvisioningStatus = ProvisioningStatus.PartiallyFailed;
         UpdatedAt = SystemClock.Instance.GetCurrentInstant();
-        AddEvent(OrderProvisioningFailedDomainEvent.Create(Id, stepName, error, updatedBy));
+        AddEvent(OrderProvisioningFailedDomainEvent.Create(Id, stepName, error, updatedBy, TenantDetail.Id, TenantDetail.Name));
     }
 
     /// <summary>

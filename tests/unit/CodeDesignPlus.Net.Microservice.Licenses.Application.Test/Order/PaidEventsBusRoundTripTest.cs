@@ -79,6 +79,42 @@ public class PaidEventsBusRoundTripTest
         Assert.Equal((written, 2_204_000L), (rewritten, read.CreditedPeriods.Single().Tax!.Amount));
     }
 
+    /// <summary>
+    /// The order that was not applied says of which tenant it is, whichever way it failed.
+    /// </summary>
+    [Fact]
+    public void OrderProvisioningFailed_ThroughTheBus_CarriesTheTenantOfTheOrder()
+    {
+        // Arrange
+        var tenant = PlatformInvoiceTest.TenantWithNit();
+        var order = OrderAggregate.Create(Guid.NewGuid(), Guid.NewGuid(), PlatformInvoiceTest.TaxedLicense(), Subscriptions.SubscriptionFixtures.Buyer(), tenant, TestOrders.BuyerId);
+
+        order.FailProvisioningStep("Provisioning", "Timeout", TestOrders.BuyerId);
+
+        // Act
+        var read = RoundTrip(PublishedBy<OrderProvisioningFailedDomainEvent>(order), out var written, out var rewritten);
+
+        // Assert
+        Assert.Equal((written, (Guid?)tenant.Id, tenant.Name), (rewritten, read.TenantId, read.TenantName));
+    }
+
+    /// <summary>
+    /// An event published before it carried the tenant is still read.
+    /// </summary>
+    [Fact]
+    public void OrderProvisioningFailed_PublishedBeforeTheTenant_IsStillRead()
+    {
+        // Arrange
+        var orderId = Guid.NewGuid();
+        var written = $$"""{"AggregateId":"{{orderId}}","EventId":"{{Guid.NewGuid()}}","OccurredAt":"2026-12-10T14:05:00Z","Metadata":{},"StepName":"Provisioning","Error":"Timeout","BuyerId":"{{TestOrders.BuyerId}}"}""";
+
+        // Act
+        var read = JsonSerializer.Deserialize<OrderProvisioningFailedDomainEvent>(written);
+
+        // Assert
+        Assert.Equal((orderId, "Timeout", TestOrders.BuyerId, (Guid?)null, (string?)null), (read.AggregateId, read.Error, read.BuyerId, read.TenantId, read.TenantName));
+    }
+
     [Fact]
     public void SubscriptionPackagesPurchased_ThroughTheBus_ReadsBackWhole()
     {
